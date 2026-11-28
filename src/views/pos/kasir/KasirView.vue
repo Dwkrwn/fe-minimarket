@@ -43,6 +43,7 @@ import {
   getActiveShiftOrders,
   getRakCatalog,
 } from "../service";
+import { shiftKasirName } from "../shiftDisplay";
 import type {
   ActiveShiftOrders,
   CartItem,
@@ -445,10 +446,11 @@ onMounted(loadData);
           <Badge
             v-if="shift"
             variant="secondary"
+            :title="`Kode shift: ${shift.no_shift}`"
             class="gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Shift {{ shift.no_shift }}
+            Shift {{ shiftKasirName(shift) }}
           </Badge>
           <Badge
             v-else
@@ -847,7 +849,7 @@ onMounted(loadData);
             Riwayat Transaksi
           </DialogTitle>
           <DialogDescription>
-            Transaksi pada shift {{ history?.no_shift || shift?.no_shift || "-" }}.
+            Transaksi pada shift {{ shiftKasirName(shift) }}.
             Detail per struk bisa dilihat tanpa menutup shift.
           </DialogDescription>
         </DialogHeader>

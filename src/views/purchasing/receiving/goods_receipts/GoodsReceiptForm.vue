@@ -57,8 +57,19 @@
                 </p>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. Surat Jalan</label>
-                <Input v-model="form.no_surat_jalan" placeholder="Nomor SJ dari supplier" />
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  No. Surat Jalan <span class="text-rose-500">*</span>
+                </label>
+                <Input
+                  v-model="form.no_surat_jalan"
+                  :placeholder="form.po_id ? 'Mengambil nomor...' : 'Pilih PO terlebih dahulu'"
+                  readonly
+                  required
+                  class="font-mono bg-slate-50 dark:bg-slate-900/50 cursor-default select-all"
+                />
+                <span class="text-[11px] text-slate-400 mt-0.5 block">
+                  Nomor otomatis sesuai supplier PO
+                </span>
               </div>
             </div>
             <div>
@@ -224,7 +235,7 @@ import {
   getPurchaseOrders,
   type PurchaseOrder,
 } from "../../order/purchase_orders/purchaseOrderService";
-import { createGoodsReceipt, getNextGoodsReceiptNumber } from "./goodsReceiptService";
+import { createGoodsReceipt, getNextDeliveryNoteNumber, getNextGoodsReceiptNumber } from "./goodsReceiptService";
 
 interface ReceiptLine {
   item_id: string;
@@ -339,16 +350,31 @@ async function loadOrders() {
 }
 
 async function loadPoDetail() {
-  if (!form.value.po_id) {
+  const selectedPoId = form.value.po_id;
+  if (!selectedPoId) {
     selectedOrder.value = null;
     lines.value = [];
+    form.value.no_surat_jalan = "";
     return;
   }
   loadingPo.value = true;
+  form.value.no_surat_jalan = "";
   try {
-    const order = await getPurchaseOrder(form.value.po_id);
+    const order = await getPurchaseOrder(selectedPoId);
+    if (form.value.po_id !== selectedPoId) return;
     selectedOrder.value = order;
     buildLines(order);
+    try {
+      const nextSj = await getNextDeliveryNoteNumber({
+        po_id: order.id,
+        supplier_id: order.supplier?.id || order.supplier_id,
+      });
+      if (form.value.po_id === selectedPoId) {
+        form.value.no_surat_jalan = nextSj;
+      }
+    } catch (sjError) {
+      console.error("Gagal memuat nomor surat jalan otomatis:", sjError);
+    }
     if (lines.value.length === 0) {
       toast.info("Semua barang pada PO ini sudah diterima");
     }
@@ -357,6 +383,7 @@ async function loadPoDetail() {
     toast.error(error.message || "Gagal memuat detail Purchase Order");
     selectedOrder.value = null;
     lines.value = [];
+    form.value.no_surat_jalan = "";
   } finally {
     loadingPo.value = false;
   }

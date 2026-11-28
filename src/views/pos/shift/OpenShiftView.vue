@@ -15,10 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuthStore } from "@/stores/auth";
 import { getActiveShift, openShift } from "../service";
+import { shiftKasirName } from "../shiftDisplay";
 import type { PosShift } from "../types";
 
 const router = useRouter();
+const auth = useAuthStore();
 
 const loading = ref(true);
 const submitting = ref(false);
@@ -43,6 +46,7 @@ const formatDateTime = (value?: string | null) =>
 
 const modalValue = computed(() => Number(modalAwal.value || 0));
 const canSubmit = computed(() => !submitting.value && modalValue.value >= 0);
+const namaKasir = computed(() => auth.currentUser?.name?.trim() || "-");
 
 const quickModal = [100000, 200000, 300000, 500000];
 
@@ -137,10 +141,10 @@ onMounted(loadActiveShift);
             <div>
               <p class="text-sm text-muted-foreground">Shift yang sedang berjalan</p>
               <h2 class="text-xl font-semibold text-foreground">
-                {{ activeShift.no_shift }}
+                Shift {{ shiftKasirName(activeShift) }}
               </h2>
               <p class="mt-1 text-sm text-muted-foreground">
-                Kasir {{ activeShift.user?.name || "-" }} · dibuka
+                Kode {{ activeShift.no_shift }} · dibuka
                 {{ formatDateTime(activeShift.opened_at) }}
               </p>
             </div>
@@ -206,6 +210,11 @@ onMounted(loadActiveShift);
                 Masukkan jumlah uang tunai yang benar-benar ada di laci.
               </p>
             </div>
+          </div>
+
+          <div class="rounded-2xl border border-border/60 bg-muted/30 p-4">
+            <p class="text-xs text-muted-foreground">Kasir</p>
+            <p class="mt-1 font-semibold text-foreground">{{ namaKasir }}</p>
           </div>
 
           <div>

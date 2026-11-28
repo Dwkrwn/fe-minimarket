@@ -74,6 +74,21 @@ export async function getNextGoodsReceiptNumber(): Promise<string> {
   return res.data?.no_gr || "GR-001";
 }
 
+export async function getNextDeliveryNoteNumber(params: {
+  po_id?: string;
+  supplier_id?: string;
+}): Promise<string> {
+  const search = new URLSearchParams();
+  if (params.po_id) search.append("po_id", params.po_id);
+  if (params.supplier_id) search.append("supplier_id", params.supplier_id);
+  const suffix = search.toString() ? `?${search.toString()}` : "";
+  const res = await apiCall<ApiResponse<{ no_surat_jalan: string }>>(
+    `${BASE_PATH}/next-surat-jalan${suffix}`,
+    { method: "GET" },
+  );
+  return res.data?.no_surat_jalan || "";
+}
+
 export async function getGoodsReceipts(query: GoodsReceiptQuery = {}): Promise<GoodsReceipt[]> {
   const params = new URLSearchParams();
   if (query.po_id) params.append("po_id", query.po_id);
