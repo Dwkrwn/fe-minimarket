@@ -1,18 +1,33 @@
 <template>
   <div class="space-y-6 p-1 md:p-2">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+    >
       <div>
-        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+        <span
+          class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
+        >
           Modul 3 : Purchasing (2.2)
         </span>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Purchase Order</h1>
+        <h1
+          class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1"
+        >
+          Purchase Order
+        </h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
-          Terbitkan pesanan pembelian ke supplier dan pantau status pemenuhannya.
+          Terbitkan pesanan pembelian ke supplier dan pantau status
+          pemenuhannya.
         </p>
       </div>
 
       <div class="flex items-center gap-2">
-        <Button variant="outline" size="sm" :disabled="loading" @click="load" class="flex items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="loading"
+          @click="load"
+          class="flex items-center gap-1.5"
+        >
           <RefreshCw :class="['w-4 h-4', loading ? 'animate-spin' : '']" />
           <span>Refresh</span>
         </Button>
@@ -32,11 +47,19 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Menunggu Kirim</p>
-            <h3 class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ countByStatus.ORDERED }}</h3>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Menunggu Kirim
+            </p>
+            <h3
+              class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1"
+            >
+              {{ countByStatus.ORDERED }}
+            </h3>
             <p class="text-xs text-slate-500 mt-0.5">Status ORDERED</p>
           </div>
-          <div class="p-3 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-xl">
+          <div
+            class="p-3 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-xl"
+          >
             <Truck class="w-6 h-6" />
           </div>
         </CardContent>
@@ -45,11 +68,19 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Diterima Sebagian</p>
-            <h3 class="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-1">{{ countByStatus.PARTIAL_RECEIVED }}</h3>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Diterima Sebagian
+            </p>
+            <h3
+              class="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-1"
+            >
+              {{ countByStatus.PARTIAL_RECEIVED }}
+            </h3>
             <p class="text-xs text-slate-500 mt-0.5">Menunggu sisa barang</p>
           </div>
-          <div class="p-3 bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 rounded-xl">
+          <div
+            class="p-3 bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 rounded-xl"
+          >
             <PackageOpen class="w-6 h-6" />
           </div>
         </CardContent>
@@ -58,11 +89,19 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Selesai</p>
-            <h3 class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ countByStatus.COMPLETED }}</h3>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Selesai
+            </p>
+            <h3
+              class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1"
+            >
+              {{ countByStatus.COMPLETED }}
+            </h3>
             <p class="text-xs text-slate-500 mt-0.5">Seluruh qty diterima</p>
           </div>
-          <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
+          <div
+            class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl"
+          >
             <CheckCircle2 class="w-6 h-6" />
           </div>
         </CardContent>
@@ -71,11 +110,21 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Nilai PO</p>
-            <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1">Rp {{ formatNumber(totalAmount) }}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">{{ orders.length }} dokumen</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Nilai PO
+            </p>
+            <h3
+              class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1"
+            >
+              Rp {{ formatNumber(totalAmount) }}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              {{ orders.length }} dokumen
+            </p>
           </div>
-          <div class="p-3 bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 rounded-xl">
+          <div
+            class="p-3 bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 rounded-xl"
+          >
             <Wallet class="w-6 h-6" />
           </div>
         </CardContent>
@@ -111,20 +160,31 @@
             @change="load"
           >
             <option value="">Semua supplier</option>
-            <option v-for="supplier in suppliers" :key="supplier.id" :value="supplier.id">
+            <option
+              v-for="supplier in suppliers"
+              :key="supplier.id"
+              :value="supplier.id"
+            >
               {{ supplier.nama_supplier }}
             </option>
           </select>
-          <Button variant="outline" size="sm" :disabled="loading" @click="load">Cari</Button>
-          <Button variant="ghost" size="sm" class="text-xs text-slate-500" @click="resetFilter">Reset</Button>
+          <Button variant="outline" size="sm" :disabled="loading" @click="load"
+            >Cari</Button
+          >
         </div>
       </CardContent>
     </Card>
 
-    <Card class="border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+    <Card
+      class="border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+    >
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-          <thead class="bg-slate-50 dark:bg-slate-900/80 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+        <table
+          class="w-full text-left text-sm text-slate-600 dark:text-slate-300"
+        >
+          <thead
+            class="bg-slate-50 dark:bg-slate-900/80 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"
+          >
             <tr>
               <th class="px-4 py-3.5">No. PO &amp; Tanggal</th>
               <th class="px-4 py-3.5">Supplier</th>
@@ -137,27 +197,48 @@
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
             <template v-if="loading">
               <tr v-for="n in 4" :key="'skel-' + n">
-                <td colspan="6" class="px-4 py-4"><Skeleton class="h-6 w-full" /></td>
+                <td colspan="6" class="px-4 py-4">
+                  <Skeleton class="h-6 w-full" />
+                </td>
               </tr>
             </template>
 
             <tr v-else-if="orders.length === 0">
               <td colspan="6" class="px-4 py-12 text-center text-slate-500">
-                <ClipboardList class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-                <p class="font-medium text-slate-700 dark:text-slate-300">Belum ada Purchase Order</p>
+                <ClipboardList
+                  class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2"
+                />
+                <p class="font-medium text-slate-700 dark:text-slate-300">
+                  Belum ada Purchase Order
+                </p>
                 <p class="text-xs text-slate-400 mt-1">
-                  {{ canCreate ? 'Klik "+ Buat PO" untuk menerbitkan pesanan pembelian pertama.' : 'Belum ada PO yang diterbitkan.' }}
+                  {{
+                    canCreate
+                      ? 'Klik "+ Buat PO" untuk menerbitkan pesanan pembelian pertama.'
+                      : "Belum ada PO yang diterbitkan."
+                  }}
                 </p>
               </td>
             </tr>
 
-            <tr v-else v-for="po in orders" :key="po.id" class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors">
+            <tr
+              v-else
+              v-for="po in orders"
+              :key="po.id"
+              class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
+            >
               <td class="px-4 py-3.5">
-                <div class="font-mono font-semibold text-slate-900 dark:text-white">{{ po.no_po }}</div>
-                <div class="text-xs text-slate-500">{{ formatDate(po.tgl_po) }}</div>
+                <div
+                  class="font-mono font-semibold text-slate-900 dark:text-white"
+                >
+                  {{ po.no_po }}
+                </div>
+                <div class="text-xs text-slate-500">
+                  {{ formatDate(po.tgl_po) }}
+                </div>
               </td>
               <td class="px-4 py-3.5">
-                <div>{{ po.supplier?.nama_supplier || '-' }}</div>
+                <div>{{ po.supplier?.nama_supplier || "-" }}</div>
                 <div class="text-xs text-slate-500">
                   TOP {{ po.supplier?.term_of_payment ?? 0 }} hari
                 </div>
@@ -165,14 +246,23 @@
               <td class="px-4 py-3.5 text-center">
                 <span class="font-semibold">{{ po.details?.length ?? 0 }}</span>
                 <span class="text-xs text-slate-400"> barang</span>
-                <div class="text-xs text-slate-500">{{ po.goods_receipts?.length ?? 0 }} penerimaan</div>
+                <div class="text-xs text-slate-500">
+                  {{ po.goods_receipts?.length ?? 0 }} penerimaan
+                </div>
               </td>
-              <td class="px-4 py-3.5 text-right font-mono font-semibold text-slate-900 dark:text-white">
+              <td
+                class="px-4 py-3.5 text-right font-mono font-semibold text-slate-900 dark:text-white"
+              >
                 Rp {{ formatNumber(po.total_amount) }}
               </td>
               <td class="px-4 py-3.5 text-center">
-                <Badge variant="outline" :class="statusClass(po.status)">{{ po.status_label }}</Badge>
-                <div v-if="po.tgl_estimasi_tiba" class="text-[11px] text-slate-500 mt-1">
+                <Badge variant="outline" :class="statusClass(po.status)">{{
+                  po.status_label
+                }}</Badge>
+                <div
+                  v-if="po.tgl_estimasi_tiba"
+                  class="text-[11px] text-slate-500 mt-1"
+                >
                   ETA {{ formatDate(po.tgl_estimasi_tiba) }}
                 </div>
               </td>
@@ -183,7 +273,11 @@
                     size="sm"
                     class="h-8 w-8 p-0 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40"
                     title="Detail PO"
-                    @click="router.push(`/purchasing/order/purchase-orders/view/${po.id}`)"
+                    @click="
+                      router.push(
+                        `/purchasing/order/purchase-orders/view/${po.id}`,
+                      )
+                    "
                   >
                     <Eye class="w-4 h-4" />
                   </Button>
@@ -192,7 +286,12 @@
                     size="sm"
                     class="h-8 w-8 p-0 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
                     title="Tracking PO"
-                    @click="router.push({ path: '/purchasing/order/tracking', query: { po: po.id } })"
+                    @click="
+                      router.push({
+                        path: '/purchasing/order/tracking',
+                        query: { po: po.id },
+                      })
+                    "
                   >
                     <Route class="w-4 h-4" />
                   </Button>
@@ -201,7 +300,11 @@
                     size="sm"
                     class="h-8 w-8 p-0 text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800"
                     title="Cetak PO"
-                    @click="router.push(`/purchasing/order/purchase-orders/print/${po.id}`)"
+                    @click="
+                      router.push(
+                        `/purchasing/order/purchase-orders/print/${po.id}`,
+                      )
+                    "
                   >
                     <Printer class="w-4 h-4" />
                   </Button>
@@ -239,20 +342,29 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900">
             <p class="text-xs text-slate-500">No. PO</p>
-            <p class="font-mono font-semibold text-slate-900 dark:text-white">{{ sendResult.no_po }}</p>
+            <p class="font-mono font-semibold text-slate-900 dark:text-white">
+              {{ sendResult.no_po }}
+            </p>
           </div>
           <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900">
             <p class="text-xs text-slate-500">Supplier</p>
-            <p class="font-semibold text-slate-900 dark:text-white">{{ sendResult.supplier_name }}</p>
+            <p class="font-semibold text-slate-900 dark:text-white">
+              {{ sendResult.supplier_name }}
+            </p>
           </div>
           <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900">
             <p class="text-xs text-slate-500">Nomor Tujuan</p>
-            <p class="font-mono font-semibold text-slate-900 dark:text-white">{{ sendResult.target_wa || '-' }}</p>
+            <p class="font-mono font-semibold text-slate-900 dark:text-white">
+              {{ sendResult.target_wa || "-" }}
+            </p>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Draft Pesan</label>
+          <label
+            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+            >Draft Pesan</label
+          >
           <textarea
             v-model="sendMessage"
             rows="10"
@@ -260,16 +372,30 @@
           />
         </div>
 
-        <p v-if="!sendResult.target_wa" class="text-xs text-amber-600 dark:text-amber-400">
-          Supplier belum memiliki nomor WhatsApp/telepon. Salin pesan secara manual.
+        <p
+          v-if="!sendResult.target_wa"
+          class="text-xs text-amber-600 dark:text-amber-400"
+        >
+          Supplier belum memiliki nomor WhatsApp/telepon. Salin pesan secara
+          manual.
         </p>
 
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <Button variant="outline" class="flex items-center gap-1.5" @click="copyMessage">
+        <div
+          class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800"
+        >
+          <Button
+            variant="outline"
+            class="flex items-center gap-1.5"
+            @click="copyMessage"
+          >
             <Copy class="w-4 h-4" />
             <span>Salin Pesan</span>
           </Button>
-          <Button variant="outline" class="flex items-center gap-1.5" @click="printPo">
+          <Button
+            variant="outline"
+            class="flex items-center gap-1.5"
+            @click="printPo"
+          >
             <Printer class="w-4 h-4" />
             <span>Cetak PO</span>
           </Button>
@@ -315,7 +441,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import GlobalDialog from "@/components/dialog/GlobalDialog.vue";
 import { useAuthStore } from "@/stores/auth";
-import { getSuppliers, type Supplier } from "../../master/suppliers/supplierService";
+import {
+  getSuppliers,
+  type Supplier,
+} from "../../master/suppliers/supplierService";
 import {
   getPurchaseOrders,
   sendPurchaseOrder,
@@ -326,7 +455,9 @@ import {
 
 const router = useRouter();
 const authStore = useAuthStore();
-const canCreate = computed(() => authStore.isManager || authStore.user?.role.system_key === "GUDANG");
+const canCreate = computed(
+  () => authStore.isManager || authStore.user?.role.system_key === "GUDANG",
+);
 
 const orders = ref<PurchaseOrder[]>([]);
 const suppliers = ref<Supplier[]>([]);
@@ -358,7 +489,9 @@ const totalAmount = computed(() =>
 
 const waLink = computed(() => {
   if (!sendResult.value?.target_wa) return "";
-  const phone = String(sendResult.value.target_wa).replace(/[^0-9]/g, "").replace(/^0/, "62");
+  const phone = String(sendResult.value.target_wa)
+    .replace(/[^0-9]/g, "")
+    .replace(/^0/, "62");
   return `https://wa.me/${phone}?text=${encodeURIComponent(sendMessage.value)}`;
 });
 
@@ -368,7 +501,11 @@ function formatNumber(value: number | string | null | undefined) {
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
-  return new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function statusClass(status: PurchaseOrderStatus) {
@@ -389,7 +526,9 @@ async function load() {
   try {
     orders.value = await getPurchaseOrders({
       search: searchQuery.value,
-      status: (statusFilter.value || undefined) as PurchaseOrderStatus | undefined,
+      status: (statusFilter.value || undefined) as
+        | PurchaseOrderStatus
+        | undefined,
       supplier_id: supplierFilter.value || undefined,
     });
   } catch (error: any) {
@@ -406,13 +545,6 @@ async function loadSuppliers() {
   } catch (error) {
     console.error("Gagal memuat supplier:", error);
   }
-}
-
-function resetFilter() {
-  searchQuery.value = "";
-  statusFilter.value = "";
-  supplierFilter.value = "";
-  load();
 }
 
 async function openSendDialog(po: PurchaseOrder) {
@@ -445,7 +577,10 @@ async function copyMessage() {
 
 function printPo() {
   if (!sendingPoId.value) return;
-  window.open(`/purchasing/order/purchase-orders/print/${sendingPoId.value}`, "_blank");
+  window.open(
+    `/purchasing/order/purchase-orders/print/${sendingPoId.value}`,
+    "_blank",
+  );
 }
 
 onMounted(async () => {

@@ -7,7 +7,7 @@
         </span>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Retur Pembelian</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
-          Pengembalian barang rusak/expired ke supplier dan penerbitan nota potong tagihan.
+          Daftar nota retur pembelian. Diterbitkan otomatis dari penolakan saat penerimaan barang (Goods Receipt) untuk memotong tagihan hutang supplier.
         </p>
       </div>
 
@@ -15,15 +15,6 @@
         <Button variant="outline" size="sm" :disabled="loading" @click="load" class="flex items-center gap-1.5">
           <RefreshCw :class="['w-4 h-4', loading ? 'animate-spin' : '']" />
           <span>Refresh</span>
-        </Button>
-        <Button
-          v-if="canCreate"
-          size="sm"
-          class="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm"
-          @click="router.push('/purchasing/receiving/purchase-returns/form')"
-        >
-          <Plus class="w-4 h-4" />
-          <span>Buat Retur</span>
         </Button>
       </div>
     </div>
@@ -138,7 +129,7 @@
                 <PackageX class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
                 <p class="font-medium text-slate-700 dark:text-slate-300">Belum ada retur pembelian</p>
                 <p class="text-xs text-slate-400 mt-1">
-                  {{ canCreate ? 'Klik "+ Buat Retur" untuk mengembalikan barang rusak ke supplier.' : 'Belum ada barang yang diretur.' }}
+                  Retur pembelian akan otomatis tercatat ketika ada barang yang ditolak saat penerimaan barang (Goods Receipt).
                 </p>
               </td>
             </tr>
@@ -182,7 +173,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { Boxes, PackageX, Plus, RefreshCw, Scissors, Truck } from "lucide-vue-next";
+import { Boxes, PackageX, RefreshCw, Scissors, Truck } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

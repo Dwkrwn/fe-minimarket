@@ -40,6 +40,12 @@ export interface GoodsReceipt {
   details?: GoodsReceiptItem[];
   invoices?: Array<{ id: string; no_invoice: string; status: string }>;
   user?: { id: string; name: string } | null;
+  auto_purchase_return?: {
+    id: string;
+    no_retur: string;
+    total_potongan: number | string;
+    total_qty_pcs?: number;
+  } | null;
 }
 
 export interface CreateGoodsReceiptPayload {

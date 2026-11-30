@@ -7,7 +7,7 @@
         </span>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Buat Purchase Order</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
-          Pesanan pembelian manual. Harga satuan diambil dari katalog supplier, atau harga modal master bila belum ada.
+          Pesanan pembelian manual. Daftar barang dan harga satuan diambil langsung dari katalog supplier terpilih.
         </p>
       </div>
       <Button variant="outline" size="sm" class="flex items-center gap-1.5" @click="router.push('/purchasing/order/purchase-orders')">
@@ -34,11 +34,26 @@
                   required
                   class="w-full h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="" disabled>Pilih supplier</option>
+                  <option value="" disabled>Pilih supplier distributor</option>
                   <option v-for="supplier in activeSuppliers" :key="supplier.id" :value="supplier.id">
                     {{ supplier.nama_supplier }} ({{ supplier.kode_supplier }}) &middot; TOP {{ supplier.term_of_payment }} hari
                   </option>
                 </select>
+                <div
+                  v-if="selectedSupplier"
+                  class="mt-2 p-2 rounded-md bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2"
+                >
+                  <div class="flex items-center gap-1.5 truncate">
+                    <Truck class="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span class="truncate">
+                      <strong>{{ selectedSupplier.nama_supplier }}</strong>
+                      <span v-if="selectedSupplier.kontak_sales"> &middot; Kontak: {{ selectedSupplier.kontak_sales }}</span>
+                    </span>
+                  </div>
+                  <Badge variant="outline" class="shrink-0 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 text-[10px]">
+                    {{ catalogs.length }} barang di katalog
+                  </Badge>
+                </div>
                 <p v-if="activeSuppliers.length === 0" class="text-xs text-amber-600 dark:text-amber-400 mt-1">
                   Belum ada supplier aktif. Daftarkan dulu di menu Supplier.
                 </p>
@@ -73,25 +88,94 @@
             </Badge>
           </CardHeader>
           <CardContent class="space-y-4">
-            <div class="flex flex-col md:flex-row gap-2">
-              <div class="relative w-full md:flex-1">
-                <Search class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <Input
-                  v-model="itemSearch"
-                  placeholder="Cari barang untuk ditambahkan..."
-                  class="pl-9 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
-                />
+            <!-- Alert Status Supplier & Katalog -->
+            <div
+              v-if="!form.supplier_id"
+              class="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 rounded-lg flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300"
+            >
+              <AlertCircle class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p class="font-semibold">Pilih Supplier Terlebih Dahulu</p>
+                <p class="text-amber-700 dark:text-amber-400 mt-0.5">
+                  Pilih supplier/distributor pada form di atas. Sistem akan menampilkan daftar barang kulakan dan harga HPP yang terdaftar di katalog supplier tersebut.
+                </p>
               </div>
-              <select
-                :value="''"
-                class="h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 md:w-72"
-                @change="addItem(($event.target as HTMLSelectElement).value, $event)"
+            </div>
+
+            <div
+              v-else-if="loadingCatalogs"
+              class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"
+            >
+              <RefreshCw class="w-4 h-4 shrink-0 animate-spin text-emerald-600" />
+              <span>Memuat katalog barang dari supplier {{ selectedSupplier?.nama_supplier }}...</span>
+            </div>
+
+            <div
+              v-else-if="catalogs.length === 0"
+              class="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-rose-800 dark:text-rose-300"
+            >
+              <div class="flex items-start sm:items-center gap-2">
+                <AlertTriangle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  Supplier <strong>{{ selectedSupplier?.nama_supplier }}</strong> belum memiliki barang di katalog harga.
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                class="h-7 text-xs border-rose-300 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:text-rose-300 shrink-0"
+                @click="router.push('/purchasing/master/supplier-catalogs/form')"
               >
-                <option value="" disabled>Tambah barang...</option>
-                <option v-for="item in availableItems" :key="item.id" :value="item.id">
-                  {{ item.nama_barang }} - {{ item.barcode }}
-                </option>
-              </select>
+                Tambah ke Katalog
+              </Button>
+            </div>
+
+            <!-- Pemilih Barang (Berdasarkan Katalog Supplier) -->
+            <div class="space-y-1.5">
+              <div class="flex flex-col md:flex-row gap-2">
+                <div class="relative w-full md:flex-1">
+                  <Search class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Input
+                    v-model="itemSearch"
+                    :disabled="!form.supplier_id || loadingCatalogs || catalogs.length === 0"
+                    :placeholder="
+                      !form.supplier_id
+                        ? 'Pilih supplier terlebih dahulu...'
+                        : catalogs.length === 0
+                        ? 'Supplier belum memiliki barang di katalog...'
+                        : 'Cari barang dalam katalog supplier...'
+                    "
+                    class="pl-9 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 disabled:opacity-60"
+                  />
+                </div>
+                <select
+                  :value="''"
+                  :disabled="!form.supplier_id || loadingCatalogs || availableItems.length === 0"
+                  class="h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 md:w-80 disabled:opacity-60 disabled:cursor-not-allowed"
+                  @change="addItem(($event.target as HTMLSelectElement).value, $event)"
+                >
+                  <option value="" disabled>
+                    {{
+                      !form.supplier_id
+                        ? 'Pilih supplier terlebih dahulu...'
+                        : loadingCatalogs
+                        ? 'Memuat katalog supplier...'
+                        : catalogs.length === 0
+                        ? 'Belum ada barang di katalog'
+                        : availableItems.length === 0
+                        ? 'Semua barang katalog sudah ditambahkan'
+                        : 'Tambah barang dari katalog...'
+                    }}
+                  </option>
+                  <option v-for="item in availableItems" :key="item.id" :value="item.id">
+                    {{ item.nama_barang }} ({{ item.barcode }}) &middot; Rp {{ formatNumber(item.harga_modal) }}
+                  </option>
+                </select>
+              </div>
+              <p v-if="form.supplier_id && !loadingCatalogs && catalogs.length > 0" class="text-[11px] text-slate-500 dark:text-slate-400">
+                Menampilkan barang dari katalog <strong>{{ selectedSupplier?.nama_supplier }}</strong> ({{ availableItems.length }} barang tersedia untuk ditambahkan).
+              </p>
             </div>
 
             <div v-if="rows.length === 0" class="py-10 text-center text-slate-500">
@@ -163,8 +247,8 @@
               </div>
             </div>
 
-            <p v-if="form.supplier_id && missingCatalogCount > 0" class="text-xs text-amber-600 dark:text-amber-400">
-              {{ missingCatalogCount }} barang belum punya harga katalog untuk supplier ini; harga modal master dipakai.
+            <p v-if="form.supplier_id && rows.length > 0" class="text-xs text-emerald-600 dark:text-emerald-400">
+              Harga satuan seluruh barang pesanan disesuaikan otomatis dengan katalog harga {{ selectedSupplier?.nama_supplier }}.
             </p>
           </CardContent>
         </Card>
@@ -227,7 +311,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ArrowLeft, Boxes, RefreshCw, Save, Search, Trash2 } from "lucide-vue-next";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  Boxes,
+  RefreshCw,
+  Save,
+  Search,
+  Trash2,
+  Truck,
+} from "lucide-vue-next";
 import { toast } from "vue-sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -251,6 +345,7 @@ const catalogs = ref<SupplierCatalog[]>([]);
 const rows = ref<PoRow[]>([]);
 const itemSearch = ref("");
 const isSubmitting = ref(false);
+const loadingCatalogs = ref(false);
 
 const form = ref({
   supplier_id: "",
@@ -261,10 +356,29 @@ const form = ref({
 const activeSuppliers = computed(() => suppliers.value.filter((supplier) => supplier.is_active));
 const selectedSupplier = computed(() => suppliers.value.find((supplier) => supplier.id === form.value.supplier_id) || null);
 
-const activeItems = computed(() => items.value.filter((item) => item.is_active));
+// Mengambil item-item yang terdaftar di katalog supplier terpilih
+const catalogItems = computed(() => {
+  if (!form.value.supplier_id) return [];
+  return catalogs.value
+    .filter((cat) => cat.is_active && cat.item)
+    .map((cat) => {
+      const masterItem = items.value.find((i) => i.id === cat.item_id);
+      return {
+        id: cat.item_id,
+        nama_barang: cat.item?.nama_barang || masterItem?.nama_barang || "Tanpa Nama",
+        barcode: cat.item?.barcode || masterItem?.barcode || "-",
+        harga_modal: Number(cat.harga_modal) || 0,
+        uom: cat.item?.uom || masterItem?.uom || null,
+        rop_setting: masterItem?.rop_setting || null,
+      };
+    });
+});
+
+// Hanya tampilkan barang katalog supplier yang belum ditambahkan ke baris PO dan sesuai pencarian
 const availableItems = computed(() => {
+  if (!form.value.supplier_id) return [];
   const keyword = itemSearch.value.trim().toLowerCase();
-  return activeItems.value
+  return catalogItems.value
     .filter((item) => !rows.value.some((row) => row.item_id === item.id))
     .filter((item) =>
       !keyword ||
@@ -283,16 +397,28 @@ const catalogPriceMap = computed(() => {
 
 const totalQtyPcs = computed(() => rows.value.reduce((acc, row) => acc + qtyPcs(row), 0));
 const grandTotal = computed(() => rows.value.reduce((acc, row) => acc + subtotalOf(row), 0));
-const missingCatalogCount = computed(
-  () => rows.value.filter((row) => catalogPriceOf(row.item_id) === null).length,
-);
 
 function formatNumber(value: number | string | null | undefined) {
   return Number(value || 0).toLocaleString("id-ID");
 }
 
 function itemOf(itemId: string) {
-  return items.value.find((item) => item.id === itemId) || null;
+  const masterItem = items.value.find((item) => item.id === itemId);
+  if (masterItem) return masterItem;
+
+  const catalogEntry = catalogs.value.find((cat) => cat.item_id === itemId);
+  if (catalogEntry?.item) {
+    return {
+      id: catalogEntry.item_id,
+      nama_barang: catalogEntry.item.nama_barang,
+      barcode: catalogEntry.item.barcode,
+      harga_modal: Number(catalogEntry.harga_modal),
+      uom: catalogEntry.item.uom || null,
+      rop_setting: null,
+      is_active: catalogEntry.is_active,
+    } as unknown as MinimarketItem;
+  }
+  return null;
 }
 
 function uomOf(itemId: string) {
@@ -366,11 +492,15 @@ async function loadCatalogs() {
     catalogs.value = [];
     return;
   }
+  loadingCatalogs.value = true;
   try {
     catalogs.value = await getSupplierCatalogs({ supplier_id: form.value.supplier_id });
   } catch (error: any) {
     console.error("Gagal memuat katalog supplier:", error);
+    toast.error("Gagal memuat katalog barang supplier terpilih");
     catalogs.value = [];
+  } finally {
+    loadingCatalogs.value = false;
   }
 }
 
@@ -417,8 +547,25 @@ onMounted(async () => {
 
 watch(
   () => form.value.supplier_id,
-  () => {
-    loadCatalogs();
+  async (newSupplierId, oldSupplierId) => {
+    if (newSupplierId === oldSupplierId) return;
+    await loadCatalogs();
+
+    // Validasi item yang sudah ada di baris pesanan saat supplier berganti
+    if (rows.value.length > 0) {
+      if (!newSupplierId) {
+        rows.value = [];
+      } else {
+        const validItemIds = new Set(catalogs.value.filter((c) => c.is_active).map((c) => c.item_id));
+        const removedRows = rows.value.filter((row) => !validItemIds.has(row.item_id));
+        if (removedRows.length > 0) {
+          rows.value = rows.value.filter((row) => validItemIds.has(row.item_id));
+          toast.warning(
+            `${removedRows.length} barang dikeluarkan dari daftar karena tidak tersedia di katalog supplier baru.`,
+          );
+        }
+      }
+    }
   },
 );
 </script>

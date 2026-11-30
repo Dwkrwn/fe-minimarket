@@ -135,6 +135,9 @@
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Qty Ditolak (Pcs)</label>
                   <Input v-model.number="line.qty_ditolak_pcs" type="number" min="0" step="1" class="h-8 text-sm" />
+                  <span v-if="Number(line.qty_ditolak_pcs || 0) > 0" class="text-[10px] text-rose-600 dark:text-rose-400 mt-0.5 block font-mono font-medium">
+                    Potongan: Rp {{ formatNumber(Number(line.qty_ditolak_pcs || 0) * line.harga_satuan_pcs) }}
+                  </span>
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Qty Bagus (Pcs)</label>
@@ -187,6 +190,24 @@
                 {{ formatNumber(totalRejectedPcs) }} Pcs
               </span>
             </div>
+            <div v-if="totalRejectedPcs > 0" class="flex items-center justify-between text-xs">
+              <span class="text-rose-600 dark:text-rose-400 font-medium">Potongan Retur</span>
+              <span class="font-mono font-bold text-rose-600 dark:text-rose-400">
+                - Rp {{ formatNumber(totalRejectedValue) }}
+              </span>
+            </div>
+            <div
+              v-if="totalRejectedPcs > 0"
+              class="p-2.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 space-y-1"
+            >
+              <div class="flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-200">
+                <AlertCircle class="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>Otomatis Diterbitkan Retur</span>
+              </div>
+              <p>
+                {{ formatNumber(totalRejectedPcs) }} Pcs barang yang ditolak akan langsung diterbitkan sebagai dokumen Retur Pembelian (Nota Potong Tagihan) senilai <strong>Rp {{ formatNumber(totalRejectedValue) }}</strong>.
+              </p>
+            </div>
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span class="text-slate-500">Nilai Diterima</span>
               <span class="font-mono font-bold text-lg text-slate-900 dark:text-white">Rp {{ formatNumber(totalValue) }}</span>
@@ -224,7 +245,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ArrowLeft, CheckCircle2, PackagePlus, RefreshCw, Save } from "lucide-vue-next";
+import { AlertCircle, ArrowLeft, CheckCircle2, PackagePlus, RefreshCw, Save } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,6 +299,12 @@ const totalGoodPcs = computed(() =>
 );
 const totalRejectedPcs = computed(() =>
   filledLines.value.reduce((acc, line) => acc + Number(line.qty_ditolak_pcs || 0), 0),
+);
+const totalRejectedValue = computed(() =>
+  filledLines.value.reduce(
+    (acc, line) => acc + Number(line.qty_ditolak_pcs || 0) * Number(line.harga_satuan_pcs || 0),
+    0,
+  ),
 );
 const totalValue = computed(() =>
   filledLines.value.reduce((acc, line) => acc + goodPcs(line) * line.harga_satuan_pcs, 0),
@@ -421,7 +448,13 @@ async function handleSubmit() {
         qty_ditolak_pcs: Number(line.qty_ditolak_pcs || 0),
       })),
     });
-    toast.success(`Penerimaan ${receipt.no_gr} berhasil disimpan, stok gudang bertambah`);
+    if (receipt.auto_purchase_return) {
+      toast.success(
+        `Penerimaan ${receipt.no_gr} tersimpan. Retur ${receipt.auto_purchase_return.no_retur} otomatis diterbitkan sebesar Rp ${formatNumber(receipt.auto_purchase_return.total_potongan)} untuk barang yang ditolak.`,
+      );
+    } else {
+      toast.success(`Penerimaan ${receipt.no_gr} berhasil disimpan, stok gudang bertambah`);
+    }
     router.push(`/purchasing/receiving/goods-receipts/view/${receipt.id}`);
   } catch (error: any) {
     console.error("Gagal menyimpan penerimaan:", error);
