@@ -183,11 +183,11 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Terakhir</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Teratas Hasil</p>
             <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
               {{ latestSaldo.toLocaleString("id-ID") }} <span class="text-xs font-normal text-slate-500">Pcs</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Baris terbaru pada hasil</p>
+            <p class="text-xs text-slate-500 mt-0.5">Baris teratas pada hasil filter</p>
           </div>
           <div class="p-3 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-xl">
             <Wallet class="w-6 h-6" />
@@ -470,7 +470,11 @@ async function loadCards() {
       limit: limit.value,
     });
 
-    rows.value = result.data || [];
+    if (!Array.isArray(result?.data)) {
+      throw new Error("Format data kartu stok tidak sesuai");
+    }
+
+    rows.value = result.data;
     total.value = result.total || 0;
     page.value = result.page || page.value;
   } catch (error: any) {

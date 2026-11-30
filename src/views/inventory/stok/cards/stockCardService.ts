@@ -50,12 +50,6 @@ export interface StockCardResult {
   data: StockCardRow[];
 }
 
-interface ApiResponse<T> {
-  status: string;
-  message?: string;
-  data: T;
-}
-
 export async function getStockCards(query: StockCardQuery): Promise<StockCardResult> {
   const params = new URLSearchParams();
   params.append("item_id", query.item_id);
@@ -65,16 +59,17 @@ export async function getStockCards(query: StockCardQuery): Promise<StockCardRes
   params.append("page", String(query.page || 1));
   params.append("limit", String(query.limit || 50));
 
-  const res = await apiCall<ApiResponse<StockCardResult>>(`${BASE_PATH}?${params.toString()}`, {
-    method: "GET",
-  });
-
-  return (
-    res.data || {
-      total: 0,
-      page: query.page || 1,
-      limit: query.limit || 50,
-      data: [],
-    }
+  // Backend mengirim { status, total, page, limit, data: StockCardRow[] },
+  // bukan { status, data: { total, page, limit, data } }.
+  const res = await apiCall<StockCardResult & { status?: string }>(
+    `${BASE_PATH}?${params.toString()}`,
+    { method: "GET" },
   );
+
+  return {
+    total: Number(res.total) || 0,
+    page: Number(res.page) || query.page || 1,
+    limit: Number(res.limit) || query.limit || 50,
+    data: Array.isArray(res.data) ? res.data : [],
+  };
 }

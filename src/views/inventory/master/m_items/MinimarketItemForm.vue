@@ -293,7 +293,7 @@
 
               <div>
                 <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Max Kapasitas (Pcs)
+                  Max Kapasitas / Batas Pesan (Pcs)
                 </label>
                 <Input
                   type="number"
@@ -302,7 +302,7 @@
                   :disabled="readOnly"
                   class="font-mono text-sm"
                 />
-                <span class="text-[11px] text-slate-400 mt-0.5 block">Daya tampung rak + gudang</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Dipakai sebagai patokan Qty Beli saat membuat PO</span>
               </div>
             </div>
           </CardContent>

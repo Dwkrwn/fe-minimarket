@@ -130,6 +130,15 @@
                       <Input v-model.number="row.qty_order_beli" type="number" min="1" step="1" class="h-8 text-sm" />
                       <span class="text-xs text-slate-500 whitespace-nowrap">{{ uomOf(row.item_id)?.satuan_beli || "Pcs" }}</span>
                     </div>
+                    <p
+                      v-if="maxPcsOf(row.item_id) > 0"
+                      class="mt-1 text-[10px]"
+                      :class="isOverLimit(row) ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500'"
+                    >
+                      Batas {{ formatNumber(maxPcsOf(row.item_id)) }} Pcs
+                      &middot; {{ formatNumber(suggestedQtyBeli(row.item_id)) }} {{ uomOf(row.item_id)?.satuan_beli || "Pcs" }} (bisa diubah)
+                      <span v-if="isOverLimit(row)">&middot; melebihi batas</span>
+                    </p>
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Konversi</label>
@@ -204,6 +213,7 @@
         <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
           <CardContent class="p-4 text-xs text-slate-500 space-y-1">
             <p class="font-semibold text-slate-700 dark:text-slate-300">Catatan</p>
+            <p>&bull; Qty Beli diisi otomatis dari Max Kapasitas master barang dan tetap bisa diubah.</p>
             <p>&bull; Harga mengikuti katalog supplier aktif (menu 1.2).</p>
             <p>&bull; PO yang sudah terbit tidak dapat diubah atau dibatalkan dari layar ini.</p>
             <p>&bull; Penerimaan barang dicatat di menu 3.1.</p>
@@ -299,9 +309,28 @@ function priceOf(itemId: string) {
   return Number(itemOf(itemId)?.harga_modal || 0);
 }
 
+function conversionRatioOf(itemId: string) {
+  const ratio = Number(uomOf(itemId)?.rasio_konversi || 1);
+  return ratio > 0 ? ratio : 1;
+}
+
 function qtyPcs(row: PoRow) {
-  const ratio = uomOf(row.item_id)?.rasio_konversi || 1;
-  return Number(row.qty_order_beli || 0) * Number(ratio);
+  return Number(row.qty_order_beli || 0) * conversionRatioOf(row.item_id);
+}
+
+function maxPcsOf(itemId: string) {
+  return Number(itemOf(itemId)?.rop_setting?.max_stock_pcs || 0);
+}
+
+function suggestedQtyBeli(itemId: string) {
+  const maxPcs = maxPcsOf(itemId);
+  if (maxPcs <= 0) return 1;
+  return Math.max(1, Math.floor(maxPcs / conversionRatioOf(itemId)));
+}
+
+function isOverLimit(row: PoRow) {
+  const maxPcs = maxPcsOf(row.item_id);
+  return maxPcs > 0 && qtyPcs(row) > maxPcs;
 }
 
 function subtotalOf(row: PoRow) {
@@ -311,7 +340,7 @@ function subtotalOf(row: PoRow) {
 function addItem(itemId: string, event?: Event) {
   if (!itemId) return;
   if (!rows.value.some((row) => row.item_id === itemId)) {
-    rows.value.push({ item_id: itemId, qty_order_beli: 1 });
+    rows.value.push({ item_id: itemId, qty_order_beli: suggestedQtyBeli(itemId) });
   }
   if (event?.target) (event.target as HTMLSelectElement).value = "";
   itemSearch.value = "";
