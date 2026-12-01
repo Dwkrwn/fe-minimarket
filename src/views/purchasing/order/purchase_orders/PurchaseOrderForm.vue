@@ -5,15 +5,23 @@
         <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
           Modul 3 : Purchasing (2.2)
         </span>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Buat Purchase Order</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">{{ pageTitle }}</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
-          Pesanan pembelian manual. Daftar barang dan harga satuan diambil langsung dari katalog supplier terpilih.
+          {{ pageDescription }}
         </p>
       </div>
       <Button variant="outline" size="sm" class="flex items-center gap-1.5" @click="router.push('/purchasing/order/purchase-orders')">
         <ArrowLeft class="w-4 h-4" />
         <span>Kembali</span>
       </Button>
+    </div>
+
+    <div
+      v-if="loadingPo"
+      class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"
+    >
+      <RefreshCw class="w-4 h-4 shrink-0 animate-spin text-emerald-600" />
+      <span>Memuat data Purchase Order...</span>
     </div>
 
     <form class="grid grid-cols-1 lg:grid-cols-3 gap-4" @submit.prevent="handleSubmit">
@@ -35,8 +43,8 @@
                   class="w-full h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="" disabled>Pilih supplier distributor</option>
-                  <option v-for="supplier in activeSuppliers" :key="supplier.id" :value="supplier.id">
-                    {{ supplier.nama_supplier }} ({{ supplier.kode_supplier }}) &middot; TOP {{ supplier.term_of_payment }} hari
+                  <option v-for="supplier in supplierOptions" :key="supplier.id" :value="supplier.id">
+                    {{ supplier.nama_supplier }} ({{ supplier.kode_supplier }}) &middot; TOP {{ supplier.term_of_payment }} hari{{ supplier.is_active ? "" : " · nonaktif" }}
                   </option>
                 </select>
                 <div
@@ -54,7 +62,7 @@
                     {{ catalogs.length }} barang di katalog
                   </Badge>
                 </div>
-                <p v-if="activeSuppliers.length === 0" class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                <p v-if="supplierOptions.length === 0" class="text-xs text-amber-600 dark:text-amber-400 mt-1">
                   Belum ada supplier aktif. Daftarkan dulu di menu Supplier.
                 </p>
               </div>
@@ -194,6 +202,12 @@
                   <div class="min-w-0">
                     <p class="font-medium text-slate-900 dark:text-white truncate">{{ itemOf(row.item_id)?.nama_barang }}</p>
                     <p class="text-xs text-slate-500 font-mono">{{ itemOf(row.item_id)?.barcode }}</p>
+                    <p
+                      v-if="!loadingCatalogs && !isCatalogItem(row.item_id)"
+                      class="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-1"
+                    >
+                      Barang ini tidak lagi tersedia di katalog supplier saat ini.
+                    </p>
                   </div>
                   <Button
                     type="button"
@@ -281,15 +295,17 @@
 
             <Button
               type="submit"
-              :disabled="isSubmitting || rows.length === 0 || !form.supplier_id"
+              :disabled="isSubmitting || loadingPo || rows.length === 0 || !form.supplier_id"
               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 mt-2"
             >
               <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Save v-else class="w-4 h-4" />
-              <span>Terbitkan PO</span>
+              <span>{{ isEdit ? "Simpan Perubahan" : "Terbitkan PO" }}</span>
             </Button>
             <p class="text-[11px] text-slate-400 text-center">
-              PO langsung berstatus ORDERED dan siap dikirim ke supplier.
+              {{ isEdit
+                ? "Perubahan hanya dapat disimpan selama PO belum memiliki penerimaan barang."
+                : "PO langsung berstatus ORDERED dan siap dikirim ke supplier." }}
             </p>
           </CardContent>
         </Card>
@@ -299,7 +315,8 @@
             <p class="font-semibold text-slate-700 dark:text-slate-300">Catatan</p>
             <p>&bull; Qty Beli diisi otomatis dari Max Kapasitas master barang dan tetap bisa diubah.</p>
             <p>&bull; Harga mengikuti katalog supplier aktif (menu 1.2).</p>
-            <p>&bull; PO yang sudah terbit tidak dapat diubah atau dibatalkan dari layar ini.</p>
+            <p>&bull; PO hanya dapat diubah selama belum ada penerimaan barang.</p>
+            <p>&bull; Jika PO sudah dicetak/dikirim, cetak ulang setelah menyimpan perubahan.</p>
             <p>&bull; Penerimaan barang dicatat di menu 3.1.</p>
           </CardContent>
         </Card>
@@ -309,8 +326,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
   AlertCircle,
   AlertTriangle,
@@ -330,14 +347,24 @@ import { Badge } from "@/components/ui/badge";
 import { getMinimarketItems, type MinimarketItem } from "@/views/inventory/master/m_items/minimarketItemService";
 import { getSuppliers, type Supplier } from "../../master/suppliers/supplierService";
 import { getSupplierCatalogs, type SupplierCatalog } from "../../master/supplier_catalogs/supplierCatalogService";
-import { createPurchaseOrder } from "./purchaseOrderService";
+import {
+  createPurchaseOrder,
+  getPurchaseOrder,
+  updatePurchaseOrder,
+  type PurchaseOrder,
+} from "./purchaseOrderService";
 
 interface PoRow {
   item_id: string;
   qty_order_beli: number;
+  uom_id?: string | null;
 }
 
+const route = useRoute();
 const router = useRouter();
+
+const poId = computed(() => (route.params.id ? String(route.params.id) : ""));
+const isEdit = computed(() => !!poId.value);
 
 const suppliers = ref<Supplier[]>([]);
 const items = ref<MinimarketItem[]>([]);
@@ -346,6 +373,9 @@ const rows = ref<PoRow[]>([]);
 const itemSearch = ref("");
 const isSubmitting = ref(false);
 const loadingCatalogs = ref(false);
+const loadingPo = ref(false);
+const editingPo = ref<PurchaseOrder | null>(null);
+let suppressSupplierWatcher = false;
 
 const form = ref({
   supplier_id: "",
@@ -353,7 +383,21 @@ const form = ref({
   catatan: "",
 });
 
-const activeSuppliers = computed(() => suppliers.value.filter((supplier) => supplier.is_active));
+const pageTitle = computed(() => (isEdit.value ? "Edit Purchase Order" : "Buat Purchase Order"));
+const pageDescription = computed(() =>
+  isEdit.value
+    ? `Perbarui data PO${editingPo.value?.no_po ? ` ${editingPo.value.no_po}` : ""}. Perubahan hanya dapat disimpan selama belum ada penerimaan barang.`
+    : "Pesanan pembelian manual. Daftar barang dan harga satuan diambil langsung dari katalog supplier terpilih.",
+);
+
+const supplierOptions = computed(() => {
+  const options = suppliers.value.filter((supplier) => supplier.is_active);
+  const selected = suppliers.value.find((supplier) => supplier.id === form.value.supplier_id);
+  if (selected && !options.some((supplier) => supplier.id === selected.id)) {
+    options.push(selected);
+  }
+  return options;
+});
 const selectedSupplier = computed(() => suppliers.value.find((supplier) => supplier.id === form.value.supplier_id) || null);
 
 // Mengambil item-item yang terdaftar di katalog supplier terpilih
@@ -373,6 +417,12 @@ const catalogItems = computed(() => {
       };
     });
 });
+
+const catalogItemIdSet = computed(() => new Set(catalogItems.value.map((item) => item.id)));
+
+function isCatalogItem(itemId: string) {
+  return catalogItemIdSet.value.has(itemId);
+}
 
 // Hanya tampilkan barang katalog supplier yang belum ditambahkan ke baris PO dan sesuai pencarian
 const availableItems = computed(() => {
@@ -504,7 +554,45 @@ async function loadCatalogs() {
   }
 }
 
+async function loadPoForEdit() {
+  if (!poId.value) return;
+  loadingPo.value = true;
+  try {
+    const po = await getPurchaseOrder(poId.value);
+    const hasReceipts = (po.goods_receipts?.length ?? 0) > 0;
+    if (po.status !== "ORDERED" || hasReceipts) {
+      toast.error("PO yang sudah diterima atau dibatalkan tidak dapat diubah");
+      router.replace(`/purchasing/order/purchase-orders/view/${po.id}`);
+      return;
+    }
+
+    editingPo.value = po;
+    suppressSupplierWatcher = true;
+    form.value.supplier_id = po.supplier_id;
+    form.value.tgl_estimasi_tiba = po.tgl_estimasi_tiba
+      ? String(po.tgl_estimasi_tiba).slice(0, 10)
+      : "";
+    form.value.catatan = po.catatan || "";
+
+    await loadCatalogs();
+    rows.value = (po.details || []).map((detail) => ({
+      item_id: detail.item_id,
+      qty_order_beli: Number(detail.qty_order_beli || 1),
+      uom_id: detail.uom_id || detail.uom?.id || null,
+    }));
+    await nextTick();
+  } catch (error: any) {
+    console.error("Gagal memuat PO:", error);
+    toast.error(error.message || "Gagal memuat Purchase Order");
+    router.replace("/purchasing/order/purchase-orders");
+  } finally {
+    suppressSupplierWatcher = false;
+    loadingPo.value = false;
+  }
+}
+
 async function handleSubmit() {
+  if (loadingPo.value) return;
   if (!form.value.supplier_id) {
     toast.error("Pilih supplier terlebih dahulu");
     return;
@@ -517,24 +605,39 @@ async function handleSubmit() {
     toast.error("Qty beli setiap barang harus lebih dari 0");
     return;
   }
+  if (rows.value.some((row) => !isCatalogItem(row.item_id))) {
+    toast.error("Ada barang yang tidak tersedia di katalog supplier saat ini. Hapus atau ganti barang tersebut.");
+    return;
+  }
 
   isSubmitting.value = true;
   try {
-    const po = await createPurchaseOrder({
+    const payload = {
       supplier_id: form.value.supplier_id,
       tgl_estimasi_tiba: form.value.tgl_estimasi_tiba || null,
       catatan: form.value.catatan.trim() || null,
       items: rows.value.map((row) => ({
         item_id: row.item_id,
         qty_order_beli: Number(row.qty_order_beli),
-        uom_id: uomOf(row.item_id)?.id || null,
+        uom_id: row.uom_id || uomOf(row.item_id)?.id || null,
       })),
-    });
-    toast.success(`PO ${po.no_po} berhasil diterbitkan`);
-    router.push(`/purchasing/order/purchase-orders/view/${po.id}`);
+    };
+
+    if (isEdit.value) {
+      const po = await updatePurchaseOrder(poId.value, payload);
+      toast.success(`PO ${po.no_po} berhasil diperbarui`);
+      router.push(`/purchasing/order/purchase-orders/view/${po.id}`);
+    } else {
+      const po = await createPurchaseOrder(payload);
+      toast.success(`PO ${po.no_po} berhasil diterbitkan`);
+      router.push(`/purchasing/order/purchase-orders/view/${po.id}`);
+    }
   } catch (error: any) {
-    console.error("Gagal membuat PO:", error);
-    toast.error(error.message || "Gagal menerbitkan Purchase Order");
+    console.error(isEdit.value ? "Gagal memperbarui PO:" : "Gagal membuat PO:", error);
+    toast.error(
+      error.message ||
+        (isEdit.value ? "Gagal memperbarui Purchase Order" : "Gagal menerbitkan Purchase Order"),
+    );
   } finally {
     isSubmitting.value = false;
   }
@@ -542,13 +645,18 @@ async function handleSubmit() {
 
 onMounted(async () => {
   await loadReferences();
-  await loadCatalogs();
+  if (isEdit.value) {
+    await loadPoForEdit();
+  } else {
+    await loadCatalogs();
+  }
 });
 
 watch(
   () => form.value.supplier_id,
   async (newSupplierId, oldSupplierId) => {
     if (newSupplierId === oldSupplierId) return;
+    if (suppressSupplierWatcher) return;
     await loadCatalogs();
 
     // Validasi item yang sudah ada di baris pesanan saat supplier berganti

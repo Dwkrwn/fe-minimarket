@@ -65,6 +65,8 @@ export interface CreatePurchaseOrderPayload {
   items: Array<{ item_id: string; qty_order_beli: number; uom_id?: string | null }>;
 }
 
+export type UpdatePurchaseOrderPayload = CreatePurchaseOrderPayload;
+
 export interface SendPurchaseOrderResult {
   po_id: string;
   no_po: string;
@@ -108,6 +110,17 @@ export async function getPurchaseOrder(id: string): Promise<PurchaseOrder> {
 export async function createPurchaseOrder(payload: CreatePurchaseOrderPayload): Promise<PurchaseOrder> {
   const res = await apiCall<ApiResponse<PurchaseOrder>>(BASE_PATH, {
     method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function updatePurchaseOrder(
+  id: string,
+  payload: UpdatePurchaseOrderPayload,
+): Promise<PurchaseOrder> {
+  const res = await apiCall<ApiResponse<PurchaseOrder>>(`${BASE_PATH}/${id}`, {
+    method: "PUT",
     body: JSON.stringify(payload),
   });
   return res.data;

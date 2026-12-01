@@ -3,7 +3,7 @@
 // Mengikuti bentuk respons nyata server/modules/pos/pos.service.js
 // =============================================================================
 
-export type PaymentMethod = "TUNAI" | "QRIS" | "EDC" | "TRANSFER";
+export type PaymentMethod = "TUNAI" | "QRIS";
 
 export type ShiftStatus = "OPEN" | "CLOSED";
 
@@ -102,6 +102,40 @@ export interface ShiftReport {
     uang_fisik_laci: number | null;
     selisih_kas: number | null;
   };
+}
+
+export interface ShiftListItem {
+  id: string;
+  no_shift: string;
+  user_id: string;
+  kasir: string;
+  status: ShiftStatus;
+  opened_at: string;
+  closed_at: string | null;
+  modal_awal: number | null;
+  total_transaksi: number | null;
+  total_omzet: number | null;
+  total_tunai: number | null;
+  total_non_tunai: number | null;
+  uang_fisik_laci: number | null;
+  selisih_kas: number | null;
+  can_view_report: boolean;
+}
+
+export interface ShiftListSummary {
+  total_shift: number;
+  total_open: number;
+  total_closed: number;
+  total_transaksi: number;
+  total_omzet: number;
+  total_selisih_kas: number;
+}
+
+export interface ShiftListResponse {
+  from: string;
+  to: string;
+  summary: ShiftListSummary;
+  shifts: ShiftListItem[];
 }
 
 export interface DailySalesStockEvaluation {

@@ -8,7 +8,6 @@ import {
   Barcode,
   ChevronDown,
   ChevronUp,
-  CreditCard,
   History,
   LogOut,
   Minus,
@@ -20,7 +19,6 @@ import {
   ScanLine,
   Search,
   ShoppingBag,
-  Smartphone,
   Trash2,
   Wallet,
 } from "lucide-vue-next";
@@ -91,18 +89,10 @@ const METODE: Array<{
 }> = [
   { value: "TUNAI", label: "Tunai", icon: Banknote, hint: "Uang fisik laci" },
   { value: "QRIS", label: "QRIS", icon: QrCode, hint: "Scan aplikasi" },
-  { value: "EDC", label: "EDC", icon: CreditCard, hint: "Kartu debit/kredit" },
-  { value: "TRANSFER", label: "Transfer", icon: Smartphone, hint: "Mobile banking" },
 ];
 
 /** Sengaja disembunyikan di layar kasir; ubah ke true jika ingin dipakai lagi. */
 const SHOW_DISKON = false;
-/** Metode yang tidak ditampilkan sebagai pilihan bayar di kasir. */
-const HIDDEN_METODE: PaymentMethod[] = ["EDC", "TRANSFER"];
-
-const visibleMetode = computed(() =>
-  METODE.filter((option) => !HIDDEN_METODE.includes(option.value)),
-);
 
 const rupiah = (value: number | string | null | undefined) =>
   new Intl.NumberFormat("id-ID", {
@@ -761,7 +751,7 @@ onMounted(loadData);
 
             <div class="mt-3 grid grid-cols-2 gap-2">
               <button
-                v-for="option in visibleMetode"
+                v-for="option in METODE"
                 :key="option.value"
                 type="button"
                 class="flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition"

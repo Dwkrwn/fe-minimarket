@@ -189,7 +189,7 @@ const router = createRouter({
           },
         },
         {
-          path: "/purchasing/order/purchase-orders/form",
+          path: "/purchasing/order/purchase-orders/form/:id?",
           name: "PurchasingPurchaseOrderForm",
           component: () =>
             import("@/views/purchasing/order/purchase_orders/PurchaseOrderForm.vue"),

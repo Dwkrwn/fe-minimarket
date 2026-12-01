@@ -286,7 +286,6 @@ onMounted(() => loadReport());
               <tr>
                 <th class="px-4 py-3 font-semibold">Barang</th>
                 <th class="px-4 py-3 text-center font-semibold">Terjual</th>
-                <th class="px-4 py-3 text-center font-semibold">Harian</th>
                 <th class="px-4 py-3 text-center font-semibold">Stok</th>
                 <th class="px-4 py-3 text-center font-semibold">ROP</th>
                 <th class="px-4 py-3 text-center font-semibold">Status</th>
@@ -294,7 +293,7 @@ onMounted(() => loadReport());
             </thead>
             <tbody class="divide-y divide-border/60">
               <tr v-if="evaluations.length === 0">
-                <td colspan="6" class="px-4 py-12 text-center">
+                <td colspan="5" class="px-4 py-12 text-center">
                   <PackageCheck class="mx-auto mb-2 h-9 w-9 text-muted-foreground/50" />
                   <p class="font-medium text-foreground">Belum ada penjualan pada periode ini</p>
                   <p class="mt-1 text-xs text-muted-foreground">
@@ -314,9 +313,6 @@ onMounted(() => loadReport());
                 </td>
                 <td class="px-4 py-3 text-center text-foreground">
                   {{ numberFormat(row.penjualan_periode_pcs) }}
-                </td>
-                <td class="px-4 py-3 text-center text-foreground">
-                  {{ Number(row.kecepatan_jual_harian).toFixed(2) }}
                 </td>
                 <td class="px-4 py-3 text-center text-foreground">
                   {{ numberFormat(row.total_stok_toko_pcs) }}

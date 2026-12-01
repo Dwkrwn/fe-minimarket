@@ -282,6 +282,20 @@
                     <Eye class="w-4 h-4" />
                   </Button>
                   <Button
+                    v-if="canUpdate && isPoEditable(po)"
+                    variant="ghost"
+                    size="sm"
+                    class="h-8 w-8 p-0 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                    title="Edit PO"
+                    @click="
+                      router.push(
+                        `/purchasing/order/purchase-orders/form/${po.id}`,
+                      )
+                    "
+                  >
+                    <Edit class="w-4 h-4" />
+                  </Button>
+                  <Button
                     variant="ghost"
                     size="sm"
                     class="h-8 w-8 p-0 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
@@ -422,6 +436,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  Edit,
   Eye,
   PackageOpen,
   Plus,
@@ -440,6 +455,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import GlobalDialog from "@/components/dialog/GlobalDialog.vue";
+import { usePermission } from "@/composables/usePermission";
 import { useAuthStore } from "@/stores/auth";
 import {
   getSuppliers,
@@ -455,6 +471,7 @@ import {
 
 const router = useRouter();
 const authStore = useAuthStore();
+const { canUpdate } = usePermission();
 const canCreate = computed(
   () => authStore.isManager || authStore.user?.role.system_key === "GUDANG",
 );
@@ -519,6 +536,10 @@ function statusClass(status: PurchaseOrderStatus) {
     default:
       return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
   }
+}
+
+function isPoEditable(po: PurchaseOrder) {
+  return po.status === "ORDERED" && (po.goods_receipts?.length ?? 0) === 0;
 }
 
 async function load() {

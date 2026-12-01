@@ -11,6 +11,7 @@ import type {
   PosOrder,
   PosShift,
   RakStockRow,
+  ShiftListResponse,
   ShiftReport,
 } from "./types";
 
@@ -94,6 +95,23 @@ export async function closeShift(
 export async function getShiftReport(shiftId: string): Promise<ShiftReport> {
   const res = await apiCall<ApiResponse<ShiftReport>>(
     POS_ENDPOINT(`/shifts/${shiftId}/report`),
+    { method: "GET" },
+  );
+  return res.data;
+}
+
+export interface ShiftListOptions {
+  from: string;
+  to: string;
+}
+
+export async function getShiftList(options: ShiftListOptions): Promise<ShiftListResponse> {
+  const params = new URLSearchParams({
+    from: options.from,
+    to: options.to,
+  });
+  const res = await apiCall<ApiResponse<ShiftListResponse>>(
+    `${POS_ENDPOINT("/shifts")}?${params.toString()}`,
     { method: "GET" },
   );
   return res.data;
