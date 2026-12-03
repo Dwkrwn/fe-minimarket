@@ -71,7 +71,7 @@
               >
                 <option value="" disabled>Pilih supplier distributor</option>
                 <option v-for="sup in activeSuppliers" :key="sup.id" :value="sup.id">
-                  {{ sup.nama_supplier }} ({{ sup.kode_supplier }})
+                  {{ sup.nama_supplier }} ({{ sup.kode_supplier }}){{ registeredSupplierIds.has(sup.id) ? " - Sudah terdaftar" : "" }}
                 </option>
               </select>
               <p v-if="!isEdit && !readOnly && activeSuppliers.length === 0" class="text-xs text-amber-600 dark:text-amber-400 mt-1">
@@ -129,6 +129,9 @@
               </div>
               <p class="text-xs text-slate-500 mt-1">
                 Kuantitas dalam 1 Pcs (satuan dasar). Dipakai sebagai harga otomatis saat menerbitkan dokumen Purchase Order (PO).
+              </p>
+              <p v-if="!isEdit && !readOnly && selectedItem && Number(selectedItem.harga_modal) > 0" class="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
+                Terisi otomatis dari HPP Daftar Barang (Rp {{ formatNumber(selectedItem.harga_modal) }}). Ubah jika harga distributor ini berbeda.
               </p>
             </div>
 
@@ -196,6 +199,52 @@
               <p v-if="selectedItem?.uom?.satuan_beli && selectedItem?.uom?.rasio_konversi > 1" class="text-[11px] text-slate-400">
                 &asymp; Rp {{ formatNumber(Number(form.harga_modal || 0) * Number(selectedItem.uom.rasio_konversi)) }} per {{ selectedItem.uom.satuan_beli }}
               </p>
+              <div v-if="selectedItem" class="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                <span class="text-slate-500">HPP Daftar Barang</span>
+                <span class="font-mono font-semibold text-slate-700 dark:text-slate-300">
+                  Rp {{ formatNumber(selectedItem.harga_modal) }}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <!-- Daftar Supplier yang Sudah Terdaftar untuk Barang Ini -->
+        <Card v-if="selectedItem" class="border-slate-200 dark:border-slate-800 shadow-xs">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-sm font-semibold">Supplier Terdaftar untuk Produk Ini</CardTitle>
+            <CardDescription class="text-xs">
+              Perbandingan harga beli per Pcs yang sudah tercatat.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-2 text-xs">
+            <div v-if="loadingItemCatalogs" class="space-y-2">
+              <Skeleton v-for="n in 2" :key="n" class="h-8 w-full" />
+            </div>
+            <p v-else-if="itemCatalogsError" class="text-rose-600 dark:text-rose-400">
+              {{ itemCatalogsError }}
+            </p>
+            <p v-else-if="itemCatalogs.length === 0" class="text-slate-500">
+              Belum ada supplier yang terdaftar untuk produk ini.
+            </p>
+            <div v-else class="space-y-2 max-h-48 overflow-y-auto">
+              <div
+                v-for="row in itemCatalogs"
+                :key="row.id"
+                class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0"
+              >
+                <div class="min-w-0">
+                  <p class="font-medium text-slate-800 dark:text-slate-200 truncate">
+                    {{ row.supplier?.nama_supplier || "-" }}
+                  </p>
+                  <p class="text-[11px] text-slate-500 font-mono">
+                    {{ row.supplier?.kode_supplier || "-" }}
+                  </p>
+                </div>
+                <span class="font-mono font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                  Rp {{ formatNumber(row.harga_modal) }}
+                </span>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -214,7 +263,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ArrowLeft, Info, RefreshCw, Save, Tags } from "lucide-vue-next";
 import { toast } from "vue-sonner";
@@ -227,6 +276,7 @@ import { getMinimarketItems, type MinimarketItem } from "@/views/inventory/maste
 import { getSuppliers, type Supplier } from "../suppliers/supplierService";
 import {
   getSupplierCatalogById,
+  getSupplierCatalogs,
   saveSupplierCatalog,
   updateSupplierCatalog,
   type SupplierCatalog,
@@ -245,6 +295,9 @@ const catalog = ref<SupplierCatalog | null>(null);
 
 const suppliers = ref<Supplier[]>([]);
 const items = ref<MinimarketItem[]>([]);
+const itemCatalogs = ref<SupplierCatalog[]>([]);
+const loadingItemCatalogs = ref(false);
+const itemCatalogsError = ref("");
 
 const form = ref({
   supplier_id: "",
@@ -253,6 +306,7 @@ const form = ref({
 });
 
 const activeSuppliers = computed(() => suppliers.value.filter((s) => s.is_active));
+const registeredSupplierIds = computed(() => new Set(itemCatalogs.value.map((c) => c.supplier_id)));
 
 const selectedSupplier = computed(() => {
   if (catalog.value?.supplier) return catalog.value.supplier;
@@ -301,6 +355,43 @@ async function loadDetail() {
   }
 }
 
+async function loadItemCatalogs(itemId: string) {
+  if (!itemId) {
+    itemCatalogs.value = [];
+    itemCatalogsError.value = "";
+    return;
+  }
+  loadingItemCatalogs.value = true;
+  itemCatalogsError.value = "";
+  try {
+    itemCatalogs.value = await getSupplierCatalogs({ item_id: itemId });
+  } catch (error: any) {
+    console.error("Gagal memuat supplier terdaftar untuk produk:", error);
+    itemCatalogsError.value = error.message || "Gagal memuat daftar supplier produk";
+    itemCatalogs.value = [];
+  } finally {
+    loadingItemCatalogs.value = false;
+  }
+}
+
+watch(
+  () => form.value.item_id,
+  (newItemId) => {
+    if (!newItemId) {
+      itemCatalogs.value = [];
+      itemCatalogsError.value = "";
+      return;
+    }
+
+    if (!isEdit.value && !readOnly.value) {
+      const item = items.value.find((i) => i.id === newItemId);
+      form.value.harga_modal = item && Number(item.harga_modal) > 0 ? Number(item.harga_modal) : 0;
+    }
+
+    void loadItemCatalogs(newItemId);
+  }
+);
+
 async function handleSubmit() {
   if (readOnly.value) return;
 
@@ -343,5 +434,16 @@ async function handleSubmit() {
 
 onMounted(async () => {
   await Promise.all([loadReferences(), loadDetail()]);
+
+  if (!isEdit.value && !readOnly.value) {
+    const querySupplierId = typeof route.query.supplier_id === "string" ? route.query.supplier_id : "";
+    const queryItemId = typeof route.query.item_id === "string" ? route.query.item_id : "";
+    if (querySupplierId && activeSuppliers.value.some((s) => s.id === querySupplierId)) {
+      form.value.supplier_id = querySupplierId;
+    }
+    if (queryItemId && items.value.some((i) => i.id === queryItemId)) {
+      form.value.item_id = queryItemId;
+    }
+  }
 });
 </script>
