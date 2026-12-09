@@ -4,10 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-            Modul 2 : Inventory (1.1)
-          </span>
-        </div>
+          </div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
           Daftar Barang Minimarket
         </h1>

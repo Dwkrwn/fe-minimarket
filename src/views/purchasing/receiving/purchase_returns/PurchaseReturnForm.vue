@@ -2,9 +2,6 @@
   <div class="space-y-6 p-1 md:p-2">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-          Modul 3 : Purchasing (3.2)
-        </span>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Buat Retur Pembelian</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
           Retur hanya dapat dilakukan sebelum invoice terbit dan sebesar barang bagus yang benar-benar diterima.

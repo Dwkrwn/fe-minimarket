@@ -96,11 +96,6 @@ onMounted(loadActiveShift);
   <div class="space-y-6 p-1 md:p-2">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <span
-          class="rounded-md bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800 dark:bg-sky-950/50 dark:text-sky-300"
-        >
-          Modul 4 : Transaksi (2.1)
-        </span>
         <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">
           Buka Shift Kasir
         </h1>

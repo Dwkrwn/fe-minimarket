@@ -122,11 +122,6 @@ onMounted(() => loadReport());
   <div class="space-y-6 p-1 md:p-2">
     <header class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <span
-          class="rounded-md bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
-        >
-          Modul 4 : Transaksi (3.2)
-        </span>
         <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">
           Rekap Penjualan Harian Toko
         </h1>

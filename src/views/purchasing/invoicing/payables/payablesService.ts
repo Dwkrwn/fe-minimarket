@@ -59,23 +59,31 @@ interface ApiResponse<T> {
 }
 
 export async function getPayables(): Promise<Payable[]> {
-  const res = await apiCall<ApiResponse<Payable[]>>(`${PURCHASING_PATH}/payables`, {
-    method: "GET",
-  });
+  const res = await apiCall<ApiResponse<Payable[]>>(
+    `${PURCHASING_PATH}/payables`,
+    {
+      method: "GET",
+    },
+  );
   return res.data || [];
 }
 
 export async function createPurchasePayment(
   payload: CreatePaymentPayload,
 ): Promise<PaymentResult> {
-  const res = await apiCall<ApiResponse<PaymentResult>>(`${PURCHASING_PATH}/payments`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  const res = await apiCall<ApiResponse<PaymentResult>>(
+    `${PURCHASING_PATH}/payments`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
   return res.data;
 }
 
-export async function markInvoicePaid(invoiceId: string): Promise<PaymentResult> {
+export async function markInvoicePaid(
+  invoiceId: string,
+): Promise<PaymentResult> {
   const res = await apiCall<ApiResponse<PaymentResult>>(
     `${PURCHASING_PATH}/invoices/${invoiceId}/mark-paid`,
     {

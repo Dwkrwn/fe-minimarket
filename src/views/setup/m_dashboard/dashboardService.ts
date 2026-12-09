@@ -63,9 +63,16 @@ export interface RecentRow {
   no_po?: string
 }
 
+export interface DashboardPeriod {
+  from: string
+  to: string
+  days: number
+}
+
 export interface DashboardMetrics {
   generated_at: string
   scope: DashboardScope
+  period?: DashboardPeriod
   summary: {
     sales_today?: number
     transactions_today?: number
@@ -118,20 +125,20 @@ export const METRIC_CATALOG: MetricMeta[] = [
   // Ringkasan KPI
   {
     key: 'sales_today',
-    label: 'Omzet 7 Hari',
+    label: 'Omzet Penjualan',
     category: 'Ringkasan KPI',
     supportedTypes: ['kpi'],
     defaultType: 'kpi',
-    description: 'Total penjualan COMPLETED 7 hari terakhir (WIB)',
+    description: 'Total penjualan COMPLETED pada periode dipilih (WIB)',
     roles: ADMIN
   },
   {
     key: 'transactions_today',
-    label: 'Transaksi 7 Hari',
+    label: 'Transaksi Penjualan',
     category: 'Ringkasan KPI',
     supportedTypes: ['kpi'],
     defaultType: 'kpi',
-    description: 'Jumlah struk penjualan 7 hari terakhir',
+    description: 'Jumlah struk penjualan pada periode dipilih',
     roles: ADMIN
   },
   {
@@ -172,11 +179,11 @@ export const METRIC_CATALOG: MetricMeta[] = [
   },
   {
     key: 'goods_receipt_today',
-    label: 'Penerimaan 7 Hari',
+    label: 'Penerimaan Barang',
     category: 'Ringkasan KPI',
     supportedTypes: ['kpi'],
     defaultType: 'kpi',
-    description: 'Jumlah goods receipt aktif 7 hari terakhir',
+    description: 'Jumlah goods receipt aktif pada periode dipilih',
     roles: GUDANG
   },
   {
@@ -214,7 +221,7 @@ export const METRIC_CATALOG: MetricMeta[] = [
     category: 'Penjualan & Shift',
     supportedTypes: ['bar', 'line', 'area'],
     defaultType: 'bar',
-    description: 'Omzet per hari 7 hari terakhir (WIB)',
+    description: 'Omzet per hari pada periode dipilih (WIB)',
     roles: ADMIN
   },
   {
@@ -243,7 +250,7 @@ export const METRIC_CATALOG: MetricMeta[] = [
     category: 'Pembelian & Penerimaan',
     supportedTypes: ['bar', 'line', 'area'],
     defaultType: 'bar',
-    description: 'Jumlah goods receipt per hari 7 hari terakhir',
+    description: 'Jumlah goods receipt per hari pada periode dipilih',
     roles: ADMIN
   },
 
@@ -278,16 +285,16 @@ export const METRIC_CATALOG: MetricMeta[] = [
 ]
 
 export const DEFAULT_PRESET_WIDGETS: DashboardWidget[] = [
-  { id: 'kpi-1', title: 'Omzet 7 Hari', type: 'kpi', metric: 'sales_today', grid_span: 3, color: 'emerald' },
-  { id: 'kpi-2', title: 'Transaksi 7 Hari', type: 'kpi', metric: 'transactions_today', grid_span: 3, color: 'blue' },
+  { id: 'kpi-1', title: 'Omzet Penjualan', type: 'kpi', metric: 'sales_today', grid_span: 3, color: 'emerald' },
+  { id: 'kpi-2', title: 'Transaksi', type: 'kpi', metric: 'transactions_today', grid_span: 3, color: 'blue' },
   { id: 'kpi-3', title: 'Rata-rata Keranjang', type: 'kpi', metric: 'avg_basket', grid_span: 3, color: 'purple' },
   { id: 'kpi-4', title: 'Shift OPEN', type: 'kpi', metric: 'open_shifts', grid_span: 3, color: 'amber' },
-  { id: 'chart-1', title: 'Tren Penjualan Harian', subtitle: 'Omzet 7 hari terakhir (WIB)', type: 'bar', metric: 'sales_daily', grid_span: 6, color: 'emerald' },
-  { id: 'chart-2', title: 'Metode Pembayaran', subtitle: 'Distribusi transaksi', type: 'doughnut', metric: 'payment_methods', grid_span: 6, color: 'blue' },
+  { id: 'chart-1', title: 'Tren Penjualan Harian', subtitle: 'Omzet per hari (WIB)', type: 'bar', metric: 'sales_daily', grid_span: 6, color: 'emerald' },
+  { id: 'chart-2', title: 'Metode Pembayaran', subtitle: 'Distribusi transaksi periode dipilih', type: 'doughnut', metric: 'payment_methods', grid_span: 6, color: 'blue' },
   { id: 'chart-3', title: 'Status Purchase Order', subtitle: 'Distribusi status order pembelian', type: 'doughnut', metric: 'po_status', grid_span: 6, color: 'amber' },
-  { id: 'chart-4', title: 'Tren Penerimaan Barang', subtitle: 'Goods receipt 7 hari terakhir', type: 'bar', metric: 'receiving_daily', grid_span: 6, color: 'purple' },
-  { id: 'tbl-1', title: 'Struk Penjualan Terbaru', subtitle: '5 transaksi terakhir', type: 'table', metric: 'recent_orders', grid_span: 6, color: 'blue' },
-  { id: 'tbl-2', title: 'Penerimaan Barang Terbaru', subtitle: '5 goods receipt terakhir', type: 'table', metric: 'recent_goods_receipts', grid_span: 6, color: 'emerald' }
+  { id: 'chart-4', title: 'Tren Penerimaan Barang', subtitle: 'Goods receipt per hari (WIB)', type: 'bar', metric: 'receiving_daily', grid_span: 6, color: 'purple' },
+  { id: 'tbl-1', title: 'Struk Penjualan Terbaru', subtitle: '5 transaksi terakhir pada periode', type: 'table', metric: 'recent_orders', grid_span: 6, color: 'blue' },
+  { id: 'tbl-2', title: 'Penerimaan Barang Terbaru', subtitle: '5 goods receipt terakhir pada periode', type: 'table', metric: 'recent_goods_receipts', grid_span: 6, color: 'emerald' }
 ]
 
 export const CASHIER_PRESET_WIDGETS: DashboardWidget[] = [
@@ -297,10 +304,10 @@ export const CASHIER_PRESET_WIDGETS: DashboardWidget[] = [
 
 export const WAREHOUSE_PRESET_WIDGETS: DashboardWidget[] = [
   { id: 'kpi-po', title: 'PO Menunggu', type: 'kpi', metric: 'po_pending', grid_span: 4, color: 'amber' },
-  { id: 'kpi-gr', title: 'Penerimaan 7 Hari', type: 'kpi', metric: 'goods_receipt_today', grid_span: 4, color: 'emerald' },
+  { id: 'kpi-gr', title: 'Penerimaan Barang', type: 'kpi', metric: 'goods_receipt_today', grid_span: 4, color: 'emerald' },
   { id: 'kpi-ret', title: 'Retur Pembelian', type: 'kpi', metric: 'returns_issued', grid_span: 4, color: 'rose' },
   { id: 'chart-po', title: 'Status Purchase Order', subtitle: 'Distribusi status order pembelian', type: 'doughnut', metric: 'po_status', grid_span: 6, color: 'blue' },
-  { id: 'tbl-gr', title: 'Penerimaan Barang Terbaru', subtitle: '5 goods receipt terakhir', type: 'table', metric: 'recent_goods_receipts', grid_span: 6, color: 'emerald' },
+  { id: 'tbl-gr', title: 'Penerimaan Barang Terbaru', subtitle: '5 goods receipt terakhir pada periode', type: 'table', metric: 'recent_goods_receipts', grid_span: 6, color: 'emerald' },
   { id: 'tbl-po', title: 'Purchase Order Terbaru', subtitle: '5 PO terakhir', type: 'table', metric: 'recent_purchase_orders', grid_span: 12, color: 'amber' }
 ]
 
@@ -347,10 +354,14 @@ export const dashboardService = {
     })
   },
 
-  async fetchMetrics(): Promise<DashboardMetrics | null> {
+  async fetchMetrics(params?: { date_from?: string; date_to?: string }): Promise<DashboardMetrics | null> {
     try {
+      const search = new URLSearchParams()
+      if (params?.date_from) search.set('date_from', params.date_from)
+      if (params?.date_to) search.set('date_to', params.date_to)
+      const query = search.toString()
       const res = await apiCall<ApiEnvelope<DashboardMetrics>>(
-        apiPath('/v1/dashboard/metrics')
+        apiPath(`/v1/dashboard/metrics${query ? `?${query}` : ''}`)
       )
       return res.data ?? null
     } catch (err) {

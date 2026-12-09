@@ -17,6 +17,7 @@ import {
   BarChart3,
   LineChart,
   PieChart,
+  Calendar,
 } from 'lucide-vue-next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth'
@@ -55,6 +56,104 @@ const dashboardTitle = ref('Dashboard Toko')
 const dashboardDesc = ref('Ringkasan penjualan, pembelian, dan aktivitas toko.')
 const configuredWidgets = ref<DashboardWidget[]>([])
 const metricsData = ref<DashboardMetrics | null>(null)
+
+type PeriodPreset = '7d' | 'this_week' | 'last_week' | 'this_month' | 'last_month' | 'custom'
+
+const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
+  { value: '7d', label: '7 Hari Terakhir' },
+  { value: 'this_week', label: 'Minggu Ini' },
+  { value: 'last_week', label: 'Minggu Kemarin' },
+  { value: 'this_month', label: 'Bulan Ini' },
+  { value: 'last_month', label: 'Bulan Kemarin' },
+  { value: 'custom', label: 'Pilih Tanggal' },
+]
+
+const periodPreset = ref<PeriodPreset>('7d')
+const dateFrom = ref('')
+const dateTo = ref('')
+const customDateFrom = ref('')
+const customDateTo = ref('')
+
+function jakartaTodayKey(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
+function shiftKey(key: string, days: number): string {
+  const d = new Date(`${key}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+function startOfWeekKey(key: string): string {
+  const d = new Date(`${key}T00:00:00Z`)
+  const day = d.getUTCDay() // 0=Min ... 6=Sab
+  const diff = day === 0 ? -6 : 1 - day // Senin sebagai awal minggu
+  d.setUTCDate(d.getUTCDate() + diff)
+  return d.toISOString().slice(0, 10)
+}
+
+function startOfMonthKey(key: string): string {
+  return `${key.slice(0, 7)}-01`
+}
+
+function endOfMonthKey(key: string): string {
+  const [yStr, mStr] = key.slice(0, 7).split('-')
+  const y = Number(yStr)
+  const m = Number(mStr)
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return `${key.slice(0, 7)}-${String(last).padStart(2, '0')}`
+}
+
+function resolvePeriodRange(preset: PeriodPreset): { from: string; to: string } {
+  const today = jakartaTodayKey()
+  switch (preset) {
+    case 'this_week':
+      return { from: startOfWeekKey(today), to: today }
+    case 'last_week': {
+      const thisWeekStart = startOfWeekKey(today)
+      const lastWeekStart = shiftKey(thisWeekStart, -7)
+      return { from: lastWeekStart, to: shiftKey(lastWeekStart, 6) }
+    }
+    case 'this_month':
+      return { from: startOfMonthKey(today), to: today }
+    case 'last_month': {
+      const lastMonthEnd = shiftKey(startOfMonthKey(today), -1)
+      return { from: startOfMonthKey(lastMonthEnd), to: lastMonthEnd }
+    }
+    case '7d':
+    default:
+      return { from: shiftKey(today, -6), to: today }
+  }
+}
+
+function syncPeriodRange() {
+  if (periodPreset.value === 'custom') return
+  const range = resolvePeriodRange(periodPreset.value)
+  dateFrom.value = range.from
+  dateTo.value = range.to
+}
+
+function formatPeriodLabel(from: string, to: string): string {
+  if (!from || !to) return '7 hari terakhir'
+  const fmt = (key: string) =>
+    new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(`${key}T00:00:00+07:00`))
+  return `${fmt(from)} - ${fmt(to)}`
+}
+
+const periodLabel = computed(() => formatPeriodLabel(dateFrom.value, dateTo.value))
+
+// Inisialisasi default: 7 hari terakhir.
+syncPeriodRange()
 
 const defaultScope = computed<DashboardScope>(() => ({
   role_key: authStore.user?.role?.system_key || null,
@@ -105,8 +204,24 @@ function tableHasAmount(metric: string): boolean {
 }
 
 async function loadMetrics() {
+  const from = periodPreset.value === 'custom' ? customDateFrom.value : dateFrom.value
+  const to = periodPreset.value === 'custom' ? customDateTo.value : dateTo.value
+
+  if (!from || !to) {
+    loadError.value = 'Pilih tanggal awal dan akhir periode.'
+    return
+  }
+  if (from > to) {
+    loadError.value = 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.'
+    return
+  }
+
+  // Sinkronkan range aktif (termasuk mode custom yang valid).
+  dateFrom.value = from
+  dateTo.value = to
+
   try {
-    metricsData.value = await dashboardService.fetchMetrics()
+    metricsData.value = await dashboardService.fetchMetrics({ date_from: from, date_to: to })
     loadError.value = ''
   } catch (err) {
     metricsData.value = null
@@ -140,6 +255,25 @@ async function loadDashboardConfig() {
   } catch (err) {
     console.error('Gagal memuat pengaturan dashboard:', err)
   }
+}
+
+async function onPeriodPresetChange() {
+  if (periodPreset.value === 'custom') {
+    customDateFrom.value = dateFrom.value
+    customDateTo.value = dateTo.value
+    return
+  }
+  syncPeriodRange()
+  loading.value = true
+  await loadMetrics()
+  loading.value = false
+}
+
+async function applyCustomPeriod() {
+  if (periodPreset.value !== 'custom') return
+  loading.value = true
+  await loadMetrics()
+  loading.value = false
 }
 
 async function refreshDashboard() {
@@ -177,9 +311,54 @@ onMounted(async () => {
       <div>
         <h1 class="text-2xl font-semibold tracking-tight text-foreground">{{ dashboardTitle }}</h1>
         <p class="mt-1 max-w-2xl text-sm text-muted-foreground">{{ dashboardDesc }}</p>
+        <p class="mt-1 text-xs text-muted-foreground">
+          Periode: <span class="font-medium text-foreground">{{ periodLabel }}</span>
+          <span class="ml-1">(WIB)</span>
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+          <Calendar class="h-4 w-4 text-muted-foreground" />
+          <span class="hidden text-muted-foreground sm:inline">Periode</span>
+          <select
+            v-model="periodPreset"
+            class="cursor-pointer bg-transparent font-medium text-foreground focus:outline-none"
+            @change="onPeriodPresetChange"
+          >
+            <option v-for="opt in PERIOD_OPTIONS" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </label>
+
+        <template v-if="periodPreset === 'custom'">
+          <label class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+            <span class="text-muted-foreground">Dari</span>
+            <input
+              v-model="customDateFrom"
+              type="date"
+              class="bg-transparent text-foreground focus:outline-none"
+            />
+          </label>
+          <label class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+            <span class="text-muted-foreground">Sampai</span>
+            <input
+              v-model="customDateTo"
+              type="date"
+              class="bg-transparent text-foreground focus:outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+            :disabled="loading || refreshing"
+            @click="applyCustomPeriod"
+          >
+            Terapkan
+          </button>
+        </template>
+
         <label
           v-if="isManager && roles.length > 0"
           class="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"

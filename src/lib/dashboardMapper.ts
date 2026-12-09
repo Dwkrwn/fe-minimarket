@@ -27,11 +27,11 @@ export interface KpiData {
 const MONEY_METRICS = new Set(['sales_today', 'avg_basket', 'unpaid_amount'])
 
 const COUNT_LABELS: Record<string, string> = {
-  transactions_today: 'Struk 7 hari terakhir',
+  transactions_today: 'Periode dipilih',
   open_shifts: 'Shift kasir berjalan',
   po_pending: 'Menunggu penerimaan',
-  goods_receipts_today: 'Goods receipt aktif',
-  goods_receipt_today: 'Goods receipt aktif',
+  goods_receipts_today: 'Periode dipilih',
+  goods_receipt_today: 'Periode dipilih',
   unpaid_invoices: 'Perlu ditindaklanjuti',
   returns_issued: 'Retur diterbitkan',
 }
@@ -74,10 +74,11 @@ export function getKpiValue(
       }
     }
     case 'sales_today':
-      return { value: readNumber('sales_today'), note: '7 hari terakhir', isMoney: true }
+      return { value: readNumber('sales_today'), note: 'Periode dipilih', isMoney: true }
     case 'avg_basket':
+      return { value: readNumber(metricKey), note: 'Periode dipilih', isMoney: true }
     case 'unpaid_amount':
-      return { value: readNumber(metricKey), note: '7 hari terakhir', isMoney: MONEY_METRICS.has(metricKey) }
+      return { value: readNumber(metricKey), note: 'Total saat ini', isMoney: true }
     case 'transactions_today':
     case 'open_shifts':
     case 'po_pending':

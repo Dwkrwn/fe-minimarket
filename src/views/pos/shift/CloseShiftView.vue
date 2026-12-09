@@ -136,11 +136,6 @@ onMounted(loadActiveShift);
   <div class="space-y-6 p-1 md:p-2">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <span
-          class="rounded-md bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-800 dark:bg-violet-950/50 dark:text-violet-300"
-        >
-          Modul 4 : Transaksi (2.2)
-        </span>
         <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">
           Tutup Shift &amp; Rekonsiliasi Kas
         </h1>

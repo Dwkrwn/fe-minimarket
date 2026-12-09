@@ -6,11 +6,6 @@
     >
       <div>
         <div class="flex items-center gap-2">
-          <span
-            class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-          >
-            Modul 2 : Inventory (1.2)
-          </span>
           <Badge
             v-if="rack && (isEdit || readOnly)"
             :class="

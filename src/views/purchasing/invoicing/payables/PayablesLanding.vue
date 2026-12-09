@@ -1,18 +1,28 @@
 <template>
   <div class="space-y-6 p-1 md:p-2">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+    >
       <div>
-        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-          Modul 3 : Purchasing (4.2)
-        </span>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Hutang &amp; Pembayaran</h1>
+        <h1
+          class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1"
+        >
+          Pembayaran
+        </h1>
         <p class="text-sm text-slate-500 dark:text-slate-400">
-          Pantau jatuh tempo tagihan supplier, alarm TOP, dan catat pembayaran bertahap maupun pelunasan.
+          Pantau jatuh tempo tagihan supplier, alarm TOP, dan catat pembayaran
+          bertahap maupun pelunasan.
         </p>
       </div>
 
       <div class="flex items-center gap-2">
-        <Button variant="outline" size="sm" :disabled="loading" @click="load" class="flex items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="loading"
+          @click="load"
+          class="flex items-center gap-1.5"
+        >
           <RefreshCw :class="['w-4 h-4', loading ? 'animate-spin' : '']" />
           <span>Refresh</span>
         </Button>
@@ -23,19 +33,25 @@
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Sisa Hutang</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Tagihan Pembayaran
+            </p>
             <h3 class="text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">
               Rp {{ formatNumber(totalRemaining) }}
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">{{ payables.length }} tagihan aktif</p>
+            <p class="text-xs text-slate-500 mt-0.5">
+              {{ payables.length }} tagihan aktif
+            </p>
           </div>
-          <div class="p-3 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl">
+          <div
+            class="p-3 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl"
+          >
             <Wallet class="w-6 h-6" />
           </div>
         </CardContent>
       </Card>
 
-      <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
+      <!-- <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Terlambat</p>
@@ -59,18 +75,24 @@
             <CalendarClock class="w-6 h-6" />
           </div>
         </CardContent>
-      </Card>
+      </Card> -->
 
       <Card class="border-slate-200 dark:border-slate-800 shadow-xs">
         <CardContent class="p-4 flex items-center justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Sudah Dibayar</p>
-            <h3 class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Sudah Dibayar
+            </p>
+            <h3
+              class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1"
+            >
               Rp {{ formatNumber(totalPaid) }}
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">Akumulasi pembayaran</p>
           </div>
-          <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
+          <div
+            class="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl"
+          >
             <Banknote class="w-6 h-6" />
           </div>
         </CardContent>
@@ -95,18 +117,32 @@
             <option value="">Semua alarm</option>
             <option value="TERLAMBAT_OVERDUE">Terlambat / Overdue</option>
             <option value="JATUH_TEMPO_HARI_INI">Jatuh tempo hari ini</option>
-            <option value="SEGERA_JATUH_TEMPO">Segera jatuh tempo (&le; 3 hari)</option>
+            <option value="SEGERA_JATUH_TEMPO">
+              Segera jatuh tempo (&le; 3 hari)
+            </option>
             <option value="AMAN">Aman</option>
           </select>
-          <Button variant="ghost" size="sm" class="text-xs text-slate-500" @click="resetFilter">Reset</Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            class="text-xs text-slate-500"
+            @click="resetFilter"
+            >Reset</Button
+          >
         </div>
       </CardContent>
     </Card>
 
-    <Card class="border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+    <Card
+      class="border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+    >
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
-          <thead class="bg-slate-50 dark:bg-slate-900/80 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+        <table
+          class="w-full text-left text-sm text-slate-600 dark:text-slate-300"
+        >
+          <thead
+            class="bg-slate-50 dark:bg-slate-900/80 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"
+          >
             <tr>
               <th class="px-4 py-3.5">No. Nota / Supplier</th>
               <th class="px-4 py-3.5">Jatuh Tempo</th>
@@ -121,16 +157,23 @@
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
             <template v-if="loading">
               <tr v-for="n in 4" :key="'skel-' + n">
-                <td colspan="8" class="px-4 py-4"><Skeleton class="h-6 w-full" /></td>
+                <td colspan="8" class="px-4 py-4">
+                  <Skeleton class="h-6 w-full" />
+                </td>
               </tr>
             </template>
 
             <tr v-else-if="filteredPayables.length === 0">
               <td colspan="8" class="px-4 py-12 text-center text-slate-500">
-                <CheckCircle2 class="w-10 h-10 mx-auto text-emerald-300 dark:text-emerald-700 mb-2" />
-                <p class="font-medium text-slate-700 dark:text-slate-300">Tidak ada hutang aktif</p>
+                <CheckCircle2
+                  class="w-10 h-10 mx-auto text-emerald-300 dark:text-emerald-700 mb-2"
+                />
+                <p class="font-medium text-slate-700 dark:text-slate-300">
+                  Tidak ada tagihan aktif
+                </p>
                 <p class="text-xs text-slate-400 mt-1">
-                  Semua tagihan sudah lunas, atau belum ada nota yang diverifikasi pada 4.1.
+                  Semua tagihan sudah lunas, atau belum ada nota yang
+                  diverifikasi pada 4.1.
                 </p>
               </td>
             </tr>
@@ -142,28 +185,55 @@
               class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
             >
               <td class="px-4 py-3.5">
-                <div class="font-mono font-semibold text-slate-900 dark:text-white">{{ row.no_invoice }}</div>
-                <div class="text-xs text-slate-500">{{ row.supplier_name }}</div>
-                <div class="text-[11px] text-slate-400">{{ formatDate(row.tgl_invoice) }} &middot; TOP {{ row.top_days }} hari</div>
+                <div
+                  class="font-mono font-semibold text-slate-900 dark:text-white"
+                >
+                  {{ row.no_invoice }}
+                </div>
+                <div class="text-xs text-slate-500">
+                  {{ row.supplier_name }}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  {{ formatDate(row.tgl_invoice) }} &middot; TOP
+                  {{ row.top_days }} hari
+                </div>
               </td>
               <td class="px-4 py-3.5">
-                <div class="text-xs font-medium">{{ formatDate(row.tgl_jatuh_tempo) }}</div>
-                <div class="text-[11px]" :class="alarmTextClass(row.alarm_status)">{{ row.alarm_message }}</div>
+                <div class="text-xs font-medium">
+                  {{ formatDate(row.tgl_jatuh_tempo) }}
+                </div>
+                <div
+                  class="text-[11px]"
+                  :class="alarmTextClass(row.alarm_status)"
+                >
+                  {{ row.alarm_message }}
+                </div>
               </td>
-              <td class="px-4 py-3.5 text-right font-mono">Rp {{ formatNumber(row.net_payable) }}</td>
-              <td class="px-4 py-3.5 text-right font-mono text-emerald-600 dark:text-emerald-400">
+              <td class="px-4 py-3.5 text-right font-mono">
+                Rp {{ formatNumber(row.net_payable) }}
+              </td>
+              <td
+                class="px-4 py-3.5 text-right font-mono text-emerald-600 dark:text-emerald-400"
+              >
                 Rp {{ formatNumber(row.total_paid) }}
               </td>
-              <td class="px-4 py-3.5 text-right font-mono font-semibold text-rose-600 dark:text-rose-400">
+              <td
+                class="px-4 py-3.5 text-right font-mono font-semibold text-rose-600 dark:text-rose-400"
+              >
                 Rp {{ formatNumber(row.remaining_payable) }}
               </td>
               <td class="px-4 py-3.5 text-center">
-                <Badge variant="outline" :class="alarmBadgeClass(row.alarm_status)">
+                <Badge
+                  variant="outline"
+                  :class="alarmBadgeClass(row.alarm_status)"
+                >
                   {{ alarmLabel(row.alarm_status) }}
                 </Badge>
               </td>
               <td class="px-4 py-3.5 text-center">
-                <Badge variant="outline" :class="statusClass(row.status)">{{ statusLabel(row.status) }}</Badge>
+                <Badge variant="outline" :class="statusClass(row.status)">{{
+                  statusLabel(row.status)
+                }}</Badge>
               </td>
               <td class="px-4 py-3.5 text-center">
                 <div class="flex items-center justify-center gap-1">
@@ -198,9 +268,11 @@
     <GlobalDialog
       v-model:open="paymentDialogOpen"
       title="Catat Pembayaran Supplier"
-      :description="selectedPayable
-        ? `Nota ${selectedPayable.no_invoice} — sisa Rp ${formatNumber(selectedPayable.remaining_payable)}.`
-        : 'Pembayaran sebagian atau penuh untuk tagihan supplier.'"
+      :description="
+        selectedPayable
+          ? `Nota ${selectedPayable.no_invoice} — sisa Rp ${formatNumber(selectedPayable.remaining_payable)}.`
+          : 'Pembayaran sebagian atau penuh untuk tagihan supplier.'
+      "
       type="info"
       content-class="max-w-xl"
       confirm-text="Simpan Pembayaran"
@@ -209,7 +281,10 @@
     >
       <form class="space-y-4" @submit.prevent="submitPayment">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal Bayar</label>
+          <label
+            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+            >Nominal Bayar</label
+          >
           <Input
             v-model.number="payForm.jumlah_bayar"
             type="number"
@@ -219,8 +294,14 @@
             class="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 font-mono"
           />
           <div class="flex items-center justify-between text-[11px] mt-1">
-            <span class="text-slate-400">Maksimal Rp {{ formatNumber(maxPayable) }}</span>
-            <button type="button" class="text-emerald-600 hover:underline" @click="payForm.jumlah_bayar = maxPayable">
+            <span class="text-slate-400"
+              >Maksimal Rp {{ formatNumber(maxPayable) }}</span
+            >
+            <button
+              type="button"
+              class="text-emerald-600 hover:underline"
+              @click="payForm.jumlah_bayar = maxPayable"
+            >
               Isi sisa penuh
             </button>
           </div>
@@ -228,7 +309,10 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Metode Bayar</label>
+            <label
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >Metode Bayar</label
+            >
             <select
               v-model="payForm.metode_bayar"
               class="w-full h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -239,7 +323,10 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. Referensi</label>
+            <label
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >No. Referensi</label
+            >
             <Input
               v-model="payForm.no_referensi"
               placeholder="No. transfer / cek (opsional)"
@@ -250,7 +337,10 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan</label>
+          <label
+            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+            >Catatan</label
+          >
           <Input
             v-model="payForm.catatan"
             placeholder="Contoh: pembayaran termin 1"
@@ -258,28 +348,35 @@
           />
         </div>
 
-        <p v-if="payError" class="text-xs text-rose-600 dark:text-rose-400">{{ payError }}</p>
+        <p v-if="payError" class="text-xs text-rose-600 dark:text-rose-400">
+          {{ payError }}
+        </p>
       </form>
     </GlobalDialog>
 
     <GlobalDialog
       v-model:open="markPaidDialogOpen"
       title="Tandai Tagihan Lunas"
-      :description="markPaidTarget
-        ? `Nota ${markPaidTarget.no_invoice} akan dilunasi sebesar Rp ${formatNumber(markPaidTarget.remaining_payable)}.`
-        : 'Seluruh sisa tagihan akan dibayar penuh.'"
+      :description="
+        markPaidTarget
+          ? `Nota ${markPaidTarget.no_invoice} akan dilunasi sebesar Rp ${formatNumber(markPaidTarget.remaining_payable)}.`
+          : 'Seluruh sisa tagihan akan dibayar penuh.'
+      "
       type="success"
       confirm-text="Tandai Lunas"
       :is-loading="markingPaid"
       @confirm="confirmMarkPaid"
     >
-      <div class="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-sm text-emerald-800 dark:text-emerald-300">
+      <div
+        class="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-sm text-emerald-800 dark:text-emerald-300"
+      >
         <p class="flex items-center gap-2 font-medium">
           <CheckCircle2 class="w-4 h-4" />
           Pelunasan penuh
         </p>
         <p class="text-xs mt-1">
-          Sistem membukukan pembayaran sebesar sisa tagihan dan mengubah status nota menjadi Lunas.
+          Sistem membukukan pembayaran sebesar sisa tagihan dan mengubah status
+          nota menjadi Lunas.
         </p>
       </div>
     </GlobalDialog>
@@ -340,7 +437,10 @@ const markPaidTarget = ref<Payable | null>(null);
 const markingPaid = ref(false);
 
 const totalRemaining = computed(() =>
-  payables.value.reduce((acc, row) => acc + Number(row.remaining_payable || 0), 0),
+  payables.value.reduce(
+    (acc, row) => acc + Number(row.remaining_payable || 0),
+    0,
+  ),
 );
 const totalPaid = computed(() =>
   payables.value.reduce((acc, row) => acc + Number(row.total_paid || 0), 0),
@@ -349,7 +449,10 @@ const overdueRows = computed(() =>
   payables.value.filter((row) => row.alarm_status === "TERLAMBAT_OVERDUE"),
 );
 const overdueAmount = computed(() =>
-  overdueRows.value.reduce((acc, row) => acc + Number(row.remaining_payable || 0), 0),
+  overdueRows.value.reduce(
+    (acc, row) => acc + Number(row.remaining_payable || 0),
+    0,
+  ),
 );
 const dueSoonRows = computed(() =>
   payables.value.filter(
@@ -366,17 +469,21 @@ const filteredPayables = computed(() => {
       !term ||
       row.no_invoice.toLowerCase().includes(term) ||
       row.supplier_name.toLowerCase().includes(term);
-    const matchesAlarm = !alarmFilter.value || row.alarm_status === alarmFilter.value;
+    const matchesAlarm =
+      !alarmFilter.value || row.alarm_status === alarmFilter.value;
     return matchesTerm && matchesAlarm;
   });
 });
 
-const maxPayable = computed(() => Number(selectedPayable.value?.remaining_payable || 0));
+const maxPayable = computed(() =>
+  Number(selectedPayable.value?.remaining_payable || 0),
+);
 const payError = computed(() => {
   if (!selectedPayable.value) return "";
   const nominal = Number(payForm.value.jumlah_bayar || 0);
   if (nominal <= 0) return "Nominal pembayaran harus lebih dari 0.";
-  if (nominal > maxPayable.value) return `Nominal melebihi sisa tagihan Rp ${formatNumber(maxPayable.value)}.`;
+  if (nominal > maxPayable.value)
+    return `Nominal melebihi sisa tagihan Rp ${formatNumber(maxPayable.value)}.`;
   return "";
 });
 
@@ -388,7 +495,11 @@ function formatDate(value?: string | null) {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function alarmLabel(status: PayableAlarmStatus) {
@@ -519,8 +630,8 @@ async function load() {
   try {
     payables.value = await getPayables();
   } catch (error: any) {
-    console.error("Gagal memuat jadwal hutang:", error);
-    toast.error(error.message || "Gagal memuat jadwal hutang supplier");
+    console.error("Gagal memuat jadwal tagihan:", error);
+    toast.error(error.message || "Gagal memuat jadwal tagihan supplier");
   } finally {
     loading.value = false;
   }

@@ -7,10 +7,7 @@
           <Button variant="ghost" size="sm" class="h-8 px-2 text-slate-500" @click="goBack">
             <ArrowLeft class="w-4 h-4" />
           </Button>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-            Modul 2 : Inventory (3.1)
-          </span>
-        </div>
+          </div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
           Formulir Hitung Fisik
         </h1>
