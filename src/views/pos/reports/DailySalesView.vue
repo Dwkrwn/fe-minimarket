@@ -123,7 +123,7 @@ onMounted(() => loadReport());
     <header class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div>
         <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">
-          Rekap Penjualan Harian Toko
+          Rekap Penjualan Toko
         </h1>
         <p class="text-sm text-muted-foreground">
           Rekap omzet toko dan evaluasi stok untuk pemicu ROP / Auto-PR.

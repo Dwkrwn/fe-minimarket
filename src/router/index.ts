@@ -327,7 +327,7 @@ const router = createRouter({
           component: () =>
             import("@/views/purchasing/invoicing/payables/PayablesLanding.vue"),
           meta: {
-            title: "Hutang & Pembayaran",
+            title: "Pembayaran",
             requiresAuth: true,
           },
         },
@@ -731,7 +731,7 @@ const router = createRouter({
           name: "PosDailySales",
           component: () => import("@/views/pos/reports/DailySalesView.vue"),
           meta: {
-            title: "Rekap Penjualan Harian",
+            title: "Rekap Penjualan",
             requiresAuth: true,
           },
         },
