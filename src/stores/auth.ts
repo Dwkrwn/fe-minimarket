@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiCall, logoutApi, ApiRequestError, TokenExpiredError } from '@/lib/api'
 
+export type AdminWorkspaceMode = 'gudang' | 'kasir'
 export interface Permission { is_read: boolean; is_create: boolean; is_update: boolean; is_delete: boolean; is_print: boolean }
 export interface SessionMenu { id: string; name: string; path: string; icon: string | null; seq: string; modul: string | null; sub_modul: string | null }
 export interface SessionUser {
@@ -40,6 +41,7 @@ export interface ApprovalData {
 
 const callbacks: (() => void)[] = []
 export const onTokenExpired = (callback: () => void) => callbacks.push(callback)
+const WORKSPACE_STORAGE_KEY = 'admin_workspace_mode'
 
 // Timestamp of the last successful background profile refresh. Kept outside the
 // store state so it survives component unmounts but is shared per page load.
@@ -48,10 +50,24 @@ const DEFAULT_REFRESH_TTL_MS = 5 * 60_000
 export const useAuthStore = defineStore('auth', () => {
  const user = ref<SessionUser | null>(null)
  const token = ref<string | null>(null)
+ const workspaceMode = ref<AdminWorkspaceMode | null>(null)
  const isAuthenticated = computed(() => !!token.value && !!user.value)
  const currentUser = computed(() => user.value)
  const isSuperAdmin = computed(() => user.value?.role.system_key === 'SUPER_ADMIN')
+ const isAdminOnly = computed(() => user.value?.role.system_key === 'ADMIN')
  const isManager = computed(() => ['SUPER_ADMIN', 'ADMIN'].includes(user.value?.role.system_key || ''))
+ const needsWorkspaceSelection = computed(() => isAuthenticated.value && isAdminOnly.value && !workspaceMode.value)
+ const setWorkspaceMode = (mode: AdminWorkspaceMode) => {
+   workspaceMode.value = mode
+   localStorage.setItem(WORKSPACE_STORAGE_KEY, mode)
+ }
+ const isModuleAllowedInWorkspace = (modul?: string | null) => {
+   if (!isAdminOnly.value || !workspaceMode.value) return true
+   const normalized = String(modul || '').trim().toUpperCase()
+   if (workspaceMode.value === 'gudang') return normalized === 'INVENTORY' || normalized === 'PURCHASING'
+   if (workspaceMode.value === 'kasir') return normalized === 'POS'
+   return true
+ }
  const tipeUser = computed(() => ({ value1: isSuperAdmin.value ? 'SUPER ADMIN' : user.value?.role.nama_role || '' }))
  // Project the direct role into the data shape consumed by existing UI components.
  const userDetails = computed<any[]>(() => user.value ? [{
@@ -75,8 +91,8 @@ export const useAuthStore = defineStore('auth', () => {
    // every background refresh/navigation. Real logins call it explicitly.
  }
  const logout = () => {
-   user.value = null; token.value = null; lastRefreshAt = 0
-   for (const key of ['auth_bb', 'SelectRespo', 'approval_list']) localStorage.removeItem(key)
+   user.value = null; token.value = null; workspaceMode.value = null; lastRefreshAt = 0
+   for (const key of ['auth_bb', 'SelectRespo', 'approval_list', WORKSPACE_STORAGE_KEY]) localStorage.removeItem(key)
    window.dispatchEvent(new Event('respoChanged'))
  }
  const handleTokenExpired = () => { logout(); callbacks.forEach(fn => fn()) }
@@ -86,7 +102,12 @@ export const useAuthStore = defineStore('auth', () => {
  const checkAuth = () => {
    try {
      const saved = JSON.parse(localStorage.getItem('auth_bb') || 'null')
-     if (saved?.token && saved?.user?.role) { token.value = saved.token; user.value = saved.user; return true }
+     if (saved?.token && saved?.user?.role) {
+       token.value = saved.token; user.value = saved.user
+       const savedMode = localStorage.getItem(WORKSPACE_STORAGE_KEY)
+       workspaceMode.value = savedMode === 'gudang' || savedMode === 'kasir' ? savedMode : null
+       return true
+     }
    } catch { /* Invalid or obsolete cached session. */ }
    logout(); return false
  }
@@ -131,5 +152,5 @@ export const useAuthStore = defineStore('auth', () => {
       return []
     }
   }
- return { user, token, currentUser, isAuthenticated, isSuperAdmin, isManager, tipeUser, userDetails, respos, login, logout, logoutWithServer, handleTokenExpired, checkAuth, refreshUserData, refreshUserDataIfStale, initializeSelectRespo, hasPermission, hasAccess, getMenuPermissions, saveApprovalList, getApprovalList }
+ return { user, token, workspaceMode, currentUser, isAuthenticated, isSuperAdmin, isAdminOnly, isManager, needsWorkspaceSelection, setWorkspaceMode, isModuleAllowedInWorkspace, tipeUser, userDetails, respos, login, logout, logoutWithServer, handleTokenExpired, checkAuth, refreshUserData, refreshUserDataIfStale, initializeSelectRespo, hasPermission, hasAccess, getMenuPermissions, saveApprovalList, getApprovalList }
 })

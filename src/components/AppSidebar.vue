@@ -315,6 +315,7 @@ const buildMenuStructure = computed(() => {
 
   dynamicMenus.value.forEach((menu: any) => {
     const modul = menu.modul || "OTHER";
+    if (!authStore.isModuleAllowedInWorkspace(modul)) return;
     if (!modulesMap.has(modul)) {
       modulesMap.set(modul, []);
     }

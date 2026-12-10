@@ -172,9 +172,9 @@ const handleLogin = async () => {
       toast.success("Berhasil masuk", {
         description: `Selamat datang, ${userData.name}.`,
       });
-      // Step 7: Redirect to dashboard after short delay
+      // Step 7: Redirect to workspace selector (for Admin) or dashboard
       setTimeout(() => {
-        router.push("/");
+        router.push(userData.role?.system_key === "ADMIN" ? "/pilih-mode" : "/");
       }, 500);
     } else {
       toast.error("Gagal masuk", {

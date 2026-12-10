@@ -7,6 +7,7 @@ import Layout from "@/components/Layout.vue";
 // chunk (Dashboard, Login and the 79 KB documentation page).
 const Dashboard = () => import("@/views/dashboard/Dashboard.vue");
 const Login = () => import("@/views/login/login.vue");
+const WorkspaceSelect = () => import("@/views/login/WorkspaceSelectView.vue");
 const Documentation = () => import("@/views/document.vue");
 
 // Import modular routes
@@ -31,6 +32,12 @@ const router = createRouter({
       name: "Login",
       component: Login,
       meta: { title: "Login", requiresAuth: false },
+    },
+    {
+      path: "/pilih-mode",
+      name: "WorkspaceSelect",
+      component: WorkspaceSelect,
+      meta: { title: "Pilih Area Kerja", requiresAuth: true },
     },
 
     // ============================================================================
@@ -914,10 +921,17 @@ router.beforeEach(async (to, from, next) => {
 
   if (to.meta.requiresAuth) {
     if (!authStore.isAuthenticated) { next({ name: 'Login', query: { redirect: to.fullPath } }); return; }
-    if (!authStore.user || !canVisit(authStore.user, to.path, String(to.name), !!to.params.id, to.meta.requiresSuperAdmin === true)) {
+    if (to.name === 'WorkspaceSelect') {
+      if (!authStore.needsWorkspaceSelection) { next({ name: 'Dashboard' }); return; }
+      next(); return;
+    }
+    if (authStore.needsWorkspaceSelection) { next({ name: 'WorkspaceSelect' }); return; }
+    if (!authStore.user || !canVisit(authStore.user, to.path, String(to.name), !!to.params.id, to.meta.requiresSuperAdmin === true, authStore.workspaceMode)) {
       next({ name: 'Dashboard' }); return;
     }
-  } else if (to.name === 'Login' && authStore.isAuthenticated) { next({ name: 'Dashboard' }); return; }
+  } else if (to.name === 'Login' && authStore.isAuthenticated) {
+    next({ name: authStore.needsWorkspaceSelection ? 'WorkspaceSelect' : 'Dashboard' }); return;
+  }
 
   next();
 });
